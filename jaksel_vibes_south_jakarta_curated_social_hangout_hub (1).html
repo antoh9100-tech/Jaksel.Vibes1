@@ -1,0 +1,3176 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>jaksel.vibes — South Jakarta Curated Social & Hangout Hub</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Space Grotesk"', 'sans-serif'],
+                    },
+                    colors: {
+                        jaksel: {
+                            bg: '#07070C',
+                            card: '#101018',
+                            surface: '#161623',
+                            border: '#252538',
+                            indigo: '#6366F1',
+                            violet: '#8B5CF6',
+                            emerald: '#10B981',
+                            muted: '#94A3B8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #07070C;
+            color: #F8FAFC;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Dark Glassmorphism Surfaces */
+        .glass {
+            background: rgba(16, 16, 24, 0.85);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-card {
+            background: linear-gradient(155deg, rgba(22, 22, 35, 0.92) 0%, rgba(12, 12, 18, 0.97) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(139, 92, 246, 0.45);
+            box-shadow: 0 12px 32px -12px rgba(99, 102, 241, 0.25);
+        }
+
+        .neon-gradient-btn {
+            background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 50%, #10B981 100%);
+            background-size: 200% auto;
+            transition: 0.35s ease;
+        }
+        .neon-gradient-btn:hover {
+            background-position: right center;
+            box-shadow: 0 8px 25px -6px rgba(139, 92, 246, 0.55);
+        }
+
+        /* Ambient Orbs */
+        .ambient-blob {
+            position: fixed;
+            border-radius: 9999px;
+            filter: blur(135px);
+            z-index: -1;
+            opacity: 0.24;
+            pointer-events: none;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #07070C;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #252538;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3F3F5C;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* E-Ticket Perforation Divider */
+        .ticket-divider {
+            position: relative;
+            border-top: 2px dashed rgba(255, 255, 255, 0.12);
+        }
+        .ticket-divider::before,
+        .ticket-divider::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: #07070C;
+        }
+        .ticket-divider::before { left: -26px; }
+        .ticket-divider::after { right: -26px; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.28s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-violet-500 selection:text-white">
+
+    <!-- Ambient Neon Background Orbs -->
+    <div class="ambient-blob bg-indigo-600 w-96 h-96 -top-24 -left-24"></div>
+    <div class="ambient-blob bg-violet-600 w-[28rem] h-[28rem] top-1/3 -right-28"></div>
+    <div class="ambient-blob bg-emerald-500 w-80 h-80 bottom-0 left-1/4"></div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: PRIVATE USERNAME LOGIN & MEMBER REGISTRATION GATE             -->
+    <!-- ===================================================================== -->
+    <section id="auth-screen" class="min-h-screen w-full flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-lg glass rounded-3xl p-6 sm:p-8 shadow-2xl animate-fade-in space-y-5">
+            
+            <!-- Top Header Branding & Reset Button -->
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-[10px] sm:text-[11px] font-bold mb-2.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        SOUTH JAKARTA CURATED LIFESTYLE HUB
+                    </div>
+                    <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
+                        jaksel<span class="bg-gradient-to-r from-indigo-400 via-violet-400 to-emerald-400 bg-clip-text text-transparent">.vibes</span>
+                    </h1>
+                    <p class="text-slate-400 text-xs sm:text-sm mt-1">
+                        Akses privat untuk <strong class="text-indigo-300">Member</strong> &amp; <strong class="text-emerald-400">Admin HQ</strong>.
+                    </p>
+                </div>
+
+                <button type="button" onclick="resetDemoData()"
+                    class="px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-rose-500/20 border border-white/10 hover:border-rose-500/30 text-xs font-semibold text-slate-300 hover:text-rose-300 transition flex items-center gap-1.5 shrink-0">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Data
+                </button>
+            </div>
+
+            <!-- Two Side-by-Side Mode Switcher Tabs -->
+            <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-slate-950/90 border border-white/10">
+                <button type="button" id="auth-tab-btn-login" onclick="switchAuthTab('login')"
+                    class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-indigo-500 to-violet-600 text-white transition flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-4 h-4"></i> Masuk Akun
+                </button>
+                <button type="button" id="auth-tab-btn-register" onclick="switchAuthTab('register')"
+                    class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition flex items-center justify-center gap-2">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i> Daftar Member
+                </button>
+            </div>
+
+            <!-- PANEL A: MASUK AKUN (PRIVATE USERNAME INPUT) -->
+            <div id="auth-panel-login" class="space-y-4">
+                <!-- Privacy Notice Box -->
+                <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-950/85 border border-white/10 flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-white">Privasi Username Aktif</p>
+                        <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5 leading-relaxed">
+                            Daftar akun tidak ditampilkan secara publik. Ketikkan username <strong class="text-slate-200">Member</strong> atau <strong class="text-slate-200">Admin</strong> milikmu untuk langsung masuk.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Error Alert Box -->
+                <div id="login-error-box" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 text-xs font-medium flex items-center gap-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                    <span id="login-error-text">Username tidak ditemukan.</span>
+                </div>
+
+                <form id="login-form" class="space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="login-username" class="text-xs font-bold text-slate-200">Username Akun</label>
+                            <span class="text-[11px] text-slate-400 flex items-center gap-1">
+                                <i data-lucide="lock" class="w-3 h-3 text-slate-400"></i> Terenkripsi di Layar
+                            </span>
+                        </div>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-bold">@</span>
+                            <input type="password" id="login-username" required autocomplete="off"
+                                placeholder="Ketikkan username akunmu..."
+                                class="w-full pl-9 pr-11 py-3 rounded-xl bg-slate-950/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400 transition">
+                            <button type="button" onclick="toggleUsernameMask()" title="Tampilkan / Sembunyikan Username"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-white transition">
+                                <i id="toggle-username-icon" data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-3.5 px-4 rounded-xl neon-gradient-btn text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/20">
+                        <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
+                        Masuk ke Workspace
+                    </button>
+                </form>
+            </div>
+
+            <!-- PANEL B: DAFTAR MEMBER BARU -->
+            <div id="auth-panel-register" class="hidden">
+                <form id="register-form" class="space-y-3.5">
+                    <div>
+                        <label for="reg-name" class="block text-xs font-semibold text-slate-300 mb-1">Nama Lengkap</label>
+                        <input type="text" id="reg-name" required placeholder="cth: Tara Maharani"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400 transition">
+                    </div>
+
+                    <div>
+                        <label for="reg-username" class="block text-xs font-semibold text-slate-300 mb-1">Username / Handle</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-bold">@</span>
+                            <input type="text" id="reg-username" required placeholder="tara.senopati"
+                                class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400 transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="reg-vibe" class="block text-xs font-semibold text-slate-300 mb-1">Area Favorit Jaksel</label>
+                        <select id="reg-vibe"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-white/10 text-sm text-white focus:outline-none focus:border-violet-400 transition">
+                            <option value="SCBD • Coffee & After-Office">SCBD • Coffee & After-Office</option>
+                            <option value="Senopati • Aesthetic Brunch & Bistro">Senopati • Aesthetic Brunch & Bistro</option>
+                            <option value="Kemang • Rooftop & Live Music">Kemang • Rooftop & Live Music</option>
+                            <option value="Blok M • Skena & Kuliner Kreatif">Blok M • Skena & Kuliner Kreatif</option>
+                            <option value="Cipete & Cikajang • Slow Living & WFC">Cipete & Cikajang • Slow Living & WFC</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="reg-bio" class="block text-xs font-semibold text-slate-300 mb-1">Vibe / Bio Singkat</label>
+                        <textarea id="reg-bio" rows="2" required placeholder="cth: Suka nyari Spanish Latte enak buat WFC sore di Jaksel..."
+                            class="w-full px-3.5 py-2 rounded-xl bg-slate-950/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400 transition resize-none"></textarea>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-3 px-4 rounded-xl neon-gradient-btn text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/20">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        Buat Akun &amp; Masuk Workspace
+                    </button>
+                </form>
+            </div>
+
+            <!-- Footer Info -->
+            <div class="pt-3.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-slate-400">
+                <span>Reservasi Tempat/Kursi: <strong class="text-emerald-400">GRATIS (Rp 0)</strong></span>
+                <span>Pajak Perusahaan: <strong class="text-indigo-300">10% dari Menu</strong></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: MAIN APPLICATION FOR MEMBER                                   -->
+    <!-- ===================================================================== -->
+    <div id="main-app" class="hidden flex-col min-h-screen pb-24 md:pb-10">
+        
+        <!-- Top Navigation Bar -->
+        <header class="sticky top-0 z-30 glass border-b border-white/10">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-2.5 cursor-pointer shrink-0" onclick="switchTab('explore')">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-emerald-400 flex items-center justify-center text-white font-display font-bold text-lg shadow-lg shadow-violet-500/25">
+                        jv
+                    </div>
+                    <div>
+                        <span class="font-display font-bold text-lg tracking-tight text-white">jaksel<span class="text-emerald-400">.vibes</span></span>
+                        <span class="hidden lg:inline-block ml-2 text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-400/25 font-bold uppercase">Member</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation Tabs -->
+                <nav class="hidden md:flex items-center gap-1 bg-slate-950/80 p-1 rounded-2xl border border-white/5">
+                    <button onclick="switchTab('explore')" data-nav="explore" class="nav-btn px-3.5 py-2 rounded-xl text-xs lg:text-sm font-semibold transition flex items-center gap-2">
+                        <i data-lucide="compass" class="w-4 h-4"></i> Jelajahi Tempat
+                    </button>
+                    <button onclick="switchTab('booking')" data-nav="booking" class="nav-btn px-3.5 py-2 rounded-xl text-xs lg:text-sm font-semibold transition flex items-center gap-2">
+                        <i data-lucide="utensils" class="w-4 h-4"></i> Booking Tempat
+                    </button>
+                    <button onclick="switchTab('buddy')" data-nav="buddy" class="nav-btn px-3.5 py-2 rounded-xl text-xs lg:text-sm font-semibold transition flex items-center gap-2">
+                        <i data-lucide="users" class="w-4 h-4"></i> Teman Jalan
+                    </button>
+                    <button onclick="switchTab('profile')" data-nav="profile" class="nav-btn px-3.5 py-2 rounded-xl text-xs lg:text-sm font-semibold transition flex items-center gap-2">
+                        <i data-lucide="user-circle" class="w-4 h-4"></i> Profil Akun
+                    </button>
+                </nav>
+
+                <!-- Active User Pill & Ganti Akun Button -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="switchTab('profile')" class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full bg-slate-900/95 hover:bg-slate-800 border border-white/10 transition">
+                        <div id="header-avatar" class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white bg-gradient-to-br from-indigo-500 to-emerald-400">
+                            RK
+                        </div>
+                        <div class="text-left hidden sm:block">
+                            <p id="header-user-name" class="text-xs font-bold text-white leading-none">Raka</p>
+                            <p id="header-user-handle" class="text-[10px] text-emerald-400 mt-0.5 leading-none">@raka.scbd</p>
+                        </div>
+                    </button>
+                    <button onclick="logoutUser()" title="Ganti Akun / Kembali ke Login"
+                        class="px-3 py-2 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/30 text-xs font-bold transition flex items-center gap-1.5">
+                        <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+                        <span>Ganti Akun</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Container -->
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-6">
+
+            <!-- ============================================================= -->
+            <!-- TAB 1: JELAJAHI TEMPAT                                        -->
+            <!-- ============================================================= -->
+            <section id="tab-explore" class="tab-content space-y-6 animate-fade-in">
+                <div class="relative overflow-hidden rounded-3xl glass-card p-6 sm:p-8">
+                    <div class="max-w-2xl">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold mb-3">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Reservasi Tempat GRATIS (Rp 0) • Pajak Perusahaan 10% dari Menu
+                        </span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white leading-tight">
+                            Mau nongkrong di mana hari ini, <span id="welcome-user-name" class="bg-gradient-to-r from-indigo-400 to-emerald-400 bg-clip-text text-transparent">Raka</span>?
+                        </h2>
+                        <p class="text-slate-400 text-sm mt-2">
+                            Jelajahi katalog kafe, lounge, & ruang kreatif hits Jakarta Selatan (SCBD, Senopati, Kemang, Blok M, Cikajang). Klik <strong>Booking Menu</strong> untuk reservasi tempat gratis dan pesan menu favoritmu!
+                        </p>
+                    </div>
+
+                    <!-- Search & Area Filter Bar -->
+                    <div class="mt-6 flex flex-col sm:flex-row gap-3">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" id="spot-search" oninput="renderSpots()" placeholder="Cari spot, kawasan (SCBD, Senopati, Kemang, Blok M, Cikajang), atau menu..."
+                                class="w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-950/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400 transition">
+                        </div>
+                        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0" id="spot-area-filters">
+                            <button onclick="setSpotArea('Semua')" data-area="Semua" class="spot-area-btn px-4 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap bg-gradient-to-r from-indigo-500 to-violet-600 text-white transition">Semua Kawasan</button>
+                            <button onclick="setSpotArea('SCBD')" data-area="SCBD" class="spot-area-btn px-4 py-2.5 rounded-2xl text-xs font-semibold whitespace-nowrap bg-slate-900/90 text-slate-300 hover:bg-slate-800 border border-white/5 transition">SCBD</button>
+                            <button onclick="setSpotArea('Senopati')" data-area="Senopati" class="spot-area-btn px-4 py-2.5 rounded-2xl text-xs font-semibold whitespace-nowrap bg-slate-900/90 text-slate-300 hover:bg-slate-800 border border-white/5 transition">Senopati</button>
+                            <button onclick="setSpotArea('Kemang')" data-area="Kemang" class="spot-area-btn px-4 py-2.5 rounded-2xl text-xs font-semibold whitespace-nowrap bg-slate-900/90 text-slate-300 hover:bg-slate-800 border border-white/5 transition">Kemang</button>
+                            <button onclick="setSpotArea('Blok M')" data-area="Blok M" class="spot-area-btn px-4 py-2.5 rounded-2xl text-xs font-semibold whitespace-nowrap bg-slate-900/90 text-slate-300 hover:bg-slate-800 border border-white/5 transition">Blok M</button>
+                            <button onclick="setSpotArea('Cikajang')" data-area="Cikajang" class="spot-area-btn px-4 py-2.5 rounded-2xl text-xs font-semibold whitespace-nowrap bg-slate-900/90 text-slate-300 hover:bg-slate-800 border border-white/5 transition">Cikajang</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Spots Grid -->
+                <div id="spots-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- Rendered dynamically -->
+                </div>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- TAB 2: BOOKING TEMPAT & MENU (PAJAK PERUSAHAAN 10%)           -->
+            <!-- ============================================================= -->
+            <section id="tab-booking" class="tab-content hidden space-y-6 animate-fade-in">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    
+                    <!-- Left: Form Booking & Pemilih Menu Makanan & Minuman -->
+                    <div class="lg:col-span-6 glass-card rounded-3xl p-6 h-fit">
+                        <div class="flex items-center gap-3 mb-5">
+                            <div class="w-11 h-11 rounded-2xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-300">
+                                <i data-lucide="utensils" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h2 class="font-display text-xl font-bold text-white">Booking Tempat & Menu</h2>
+                                <p class="text-xs text-emerald-400 font-medium">Biaya Reservasi Kursi Rp 0 (GRATIS) • Pajak Perusahaan 10%</p>
+                            </div>
+                        </div>
+
+                        <form id="booking-form" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Pilih Spot Jaksel</label>
+                                <select id="book-spot" onchange="onBookingSpotChange()" required
+                                    class="w-full px-3.5 py-3 rounded-xl bg-slate-950/90 border border-white/10 text-sm text-white focus:outline-none focus:border-violet-400 transition">
+                                    <!-- Options populated dynamically -->
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Tanggal</label>
+                                    <input type="date" id="book-date" required
+                                        class="w-full px-3 py-2.5 rounded-xl bg-slate-950/90 border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-violet-400 transition">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Jam</label>
+                                    <input type="time" id="book-time" value="16:30" required
+                                        class="w-full px-3 py-2.5 rounded-xl bg-slate-950/90 border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-violet-400 transition">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Jumlah Orang</label>
+                                    <select id="book-guests"
+                                        class="w-full px-3 py-2.5 rounded-xl bg-slate-950/90 border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-violet-400 transition">
+                                        <option value="1 Orang (Gratis)">1 Orang</option>
+                                        <option value="2 Orang (Gratis)" selected>2 Orang</option>
+                                        <option value="4 Orang (Gratis)">4 Orang</option>
+                                        <option value="6 Orang (Gratis)">6 Orang</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Pemilih Menu Makanan & Minuman -->
+                            <div class="pt-1">
+                                <div class="flex items-center justify-between mb-2">
+                                    <label class="text-xs font-bold text-white flex items-center gap-1.5">
+                                        <i data-lucide="coffee" class="w-4 h-4 text-violet-400"></i>
+                                        Pilih Menu Makanan & Minuman <span class="text-rose-400">*</span>
+                                    </label>
+                                    <span id="selected-menu-count-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-400/25 font-semibold">
+                                        0 Item Dipilih
+                                    </span>
+                                </div>
+                                <p class="text-[11px] text-slate-400 mb-2.5">Gunakan tombol + / - untuk memilih menu makanan atau minuman.</p>
+
+                                <div id="booking-menu-selector" class="space-y-2.5 max-h-[290px] overflow-y-auto pr-1">
+                                    <!-- Menu items rendered dynamically -->
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Catatan Pesanan / Meja (Opsional)</label>
+                                <input type="text" id="book-notes" placeholder="cth: Less ice untuk kopi, meja dekat colokan"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400 transition">
+                            </div>
+
+                            <!-- Kalkulator Harga Real-Time (Pajak Perusahaan 10%) -->
+                            <div class="p-4 rounded-2xl bg-slate-950/95 border border-indigo-400/30 space-y-2 text-xs">
+                                <div class="flex items-center justify-between text-emerald-400">
+                                    <span class="flex items-center gap-1.5 font-medium">
+                                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Biaya Reservasi Tempat/Kursi
+                                    </span>
+                                    <span class="font-bold">GRATIS (Rp 0)</span>
+                                </div>
+                                <div class="flex items-center justify-between text-slate-300">
+                                    <span>Subtotal Menu (Makanan & Minuman)</span>
+                                    <span id="preview-subtotal" class="font-semibold text-white">Rp 0</span>
+                                </div>
+                                <div class="flex items-center justify-between text-indigo-300">
+                                    <span class="flex items-center gap-1.5 font-semibold">
+                                        <i data-lucide="building-2" class="w-3.5 h-3.5"></i> Pajak Perusahaan (10%)
+                                    </span>
+                                    <span id="preview-tax" class="font-bold">Rp 0</span>
+                                </div>
+                                <div class="pt-2.5 border-t border-white/10 flex items-center justify-between text-sm font-bold text-white">
+                                    <span>Total Bayar</span>
+                                    <span id="preview-total" class="text-emerald-400 text-base">Rp 0</span>
+                                </div>
+                            </div>
+
+                            <button type="submit"
+                                class="w-full py-3.5 px-4 rounded-xl neon-gradient-btn text-white font-bold text-sm transition flex items-center justify-center gap-2">
+                                <i data-lucide="ticket" class="w-4 h-4"></i>
+                                Konfirmasi & Terbitkan E-Ticket
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Right: User's Digital E-Tickets -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-display text-xl font-bold text-white">E-Ticket Saya (<span id="booking-owner-name" class="text-emerald-400">Kamu</span>)</h3>
+                                <p class="text-xs text-slate-400">Tiket booking digital beserta rincian menu dan pajak perusahaan 10%.</p>
+                            </div>
+                            <span id="booking-total-pill" class="px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/25 text-xs font-bold text-indigo-300">0 Tiket</span>
+                        </div>
+                        <div id="user-bookings-list" class="space-y-4">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- TAB 3: TEMAN JALAN (INDEPENDEN PER AKUN)                      -->
+            <!-- ============================================================= -->
+            <section id="tab-buddy" class="tab-content hidden space-y-6 animate-fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-card p-6 rounded-3xl">
+                    <div>
+                        <h2 class="font-display text-2xl font-bold text-white flex items-center gap-2">
+                            Teman Jalan Jaksel <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/25 font-sans">Circle Hangout</span>
+                        </h2>
+                        <p class="text-sm text-slate-400 mt-1">Tambah teman baru ke circle hangout kamu, kirim ajakan jalan personal, atau gabung sesi nongkrong terbuka.</p>
+                    </div>
+                    <button onclick="openCreateBuddyModal()"
+                        class="px-5 py-3 rounded-2xl neon-gradient-btn text-white font-bold text-sm transition flex items-center justify-center gap-2 shrink-0">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        Buat Ajakan Hangout
+                    </button>
+                </div>
+
+                <!-- Filter Vibe / Area -->
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="buddy-area-filters">
+                    <button onclick="setBuddyArea('Semua')" data-area="Semua" class="buddy-area-btn px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-500 to-violet-600 text-white transition">Semua Kawasan & Vibe</button>
+                    <button onclick="setBuddyArea('SCBD')" data-area="SCBD" class="buddy-area-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900/90 text-slate-300 border border-white/5 transition">SCBD & Senopati</button>
+                    <button onclick="setBuddyArea('Blok M')" data-area="Blok M" class="buddy-area-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900/90 text-slate-300 border border-white/5 transition">Blok M & Melawai</button>
+                    <button onclick="setBuddyArea('Kemang')" data-area="Kemang" class="buddy-area-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900/90 text-slate-300 border border-white/5 transition">Kemang & Cikajang</button>
+                </div>
+
+                <!-- Direktori Circle Member Jaksel -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display text-lg font-bold text-white">Direktori Member Jaksel</h3>
+                        <span class="text-xs text-slate-400">Tambah ke circle atau kirim ajakan jalan</span>
+                    </div>
+                    <div id="buddy-members-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Open Hangout Feed -->
+                <div class="space-y-3 pt-2">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display text-lg font-bold text-white">Ajakan Nongkrong Aktif</h3>
+                        <span id="buddy-feed-count" class="text-xs text-emerald-400 font-semibold">0 Ajakan</span>
+                    </div>
+                    <div id="buddy-feed-list" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- TAB 4: PROFIL AKUN                                            -->
+            <!-- ============================================================= -->
+            <section id="tab-profile" class="tab-content hidden space-y-6 animate-fade-in">
+                <div class="glass-card rounded-3xl p-6 sm:p-8">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+                            <div id="profile-avatar" class="w-20 h-20 rounded-3xl bg-gradient-to-br from-indigo-500 to-emerald-400 text-white font-display font-bold text-3xl flex items-center justify-center shadow-xl shrink-0">
+                                RK
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h2 id="profile-name" class="font-display text-2xl font-bold text-white">Raka Pratama</h2>
+                                    <span id="profile-handle" class="text-xs px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300">@raka.scbd</span>
+                                    <span id="profile-status-badge" class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-semibold">VIP Jaksel Insider</span>
+                                </div>
+                                <p id="profile-vibe" class="text-sm font-semibold text-indigo-300 mt-1">SCBD & Senopati • Coffee & WFC</p>
+                                <p id="profile-bio" class="text-xs sm:text-sm text-slate-300 mt-2 max-w-xl leading-relaxed">
+                                    Product Manager SCBD, pecinta kopi susu & WFC.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex sm:flex-col gap-2 shrink-0">
+                            <button onclick="openEditProfileModal()"
+                                class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 text-xs font-bold text-white transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit Profil
+                            </button>
+                            <button onclick="logoutUser()"
+                                class="px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-xs font-bold text-amber-300 transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Keluar / Ganti Akun
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Personal Stats -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-6 pt-6 border-t border-white/10">
+                        <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-white/5 text-center">
+                            <p id="stat-bookings" class="font-display text-2xl font-bold text-indigo-400">0</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Total E-Ticket</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-white/5 text-center">
+                            <p id="stat-tax-paid" class="font-display text-lg sm:text-xl font-bold text-emerald-400">Rp 0</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Kontribusi Pajak 10%</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-white/5 text-center">
+                            <p id="stat-buddies" class="font-display text-2xl font-bold text-violet-400">0</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Teman Jalan</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-white/5 text-center">
+                            <p id="stat-favorites" class="font-display text-2xl font-bold text-sky-400">0</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Spot Favorit</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Sub-Tabs -->
+                <div class="flex gap-2 overflow-x-auto no-scrollbar">
+                    <button onclick="switchProfileSubTab('my-bookings')" data-subtab="my-bookings" class="prof-subtab px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-500 to-violet-600 text-white transition">
+                        Riwayat E-Ticket & Menu
+                    </button>
+                    <button onclick="switchProfileSubTab('my-buddies')" data-subtab="my-buddies" class="prof-subtab px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900/90 text-slate-300 border border-white/5 transition">
+                        Teman Jalan & Hangout
+                    </button>
+                    <button onclick="switchProfileSubTab('my-favorites')" data-subtab="my-favorites" class="prof-subtab px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900/90 text-slate-300 border border-white/5 transition">
+                        Tempat Favorit
+                    </button>
+                </div>
+
+                <div id="profile-subtab-content">
+                    <!-- Rendered dynamically -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Mobile Bottom Navigation Bar -->
+        <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 glass border-t border-white/10 px-2 py-1.5">
+            <div class="grid grid-cols-4 gap-1">
+                <button onclick="switchTab('explore')" data-nav="explore" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-semibold transition">
+                    <i data-lucide="compass" class="w-5 h-5 mb-0.5"></i>
+                    Jelajah
+                </button>
+                <button onclick="switchTab('booking')" data-nav="booking" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-semibold transition">
+                    <i data-lucide="utensils" class="w-5 h-5 mb-0.5"></i>
+                    Booking
+                </button>
+                <button onclick="switchTab('buddy')" data-nav="buddy" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-semibold transition">
+                    <i data-lucide="users" class="w-5 h-5 mb-0.5"></i>
+                    Teman
+                </button>
+                <button onclick="switchTab('profile')" data-nav="profile" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-semibold transition">
+                    <i data-lucide="user-circle" class="w-5 h-5 mb-0.5"></i>
+                    Profil
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: ADMIN HQ CONTROL PANEL (PAJAK 10% & FULL CRUD MANAGEMENT)     -->
+    <!-- ===================================================================== -->
+    <div id="admin-app" class="hidden flex-col min-h-screen pb-12">
+        <!-- Admin Top Navbar -->
+        <header class="sticky top-0 z-30 glass border-b border-emerald-500/25">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-indigo-600 flex items-center justify-center text-white font-display font-bold text-lg shadow-md shadow-emerald-500/25">
+                        HQ
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-display font-bold text-lg tracking-tight text-white">jaksel<span class="text-emerald-400">.vibes</span></span>
+                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 uppercase tracking-wider">Admin HQ</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 hidden sm:block">Pajak Perusahaan 10% • Full CRUD Spot, Menu, Member & Transaksi</p>
+                    </div>
+                </div>
+
+                <!-- Admin Navigation -->
+                <nav class="hidden md:flex items-center gap-1 bg-slate-950/85 p-1 rounded-2xl border border-white/5">
+                    <button onclick="switchAdminTab('overview')" data-admin-nav="overview" class="admin-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-emerald-400 text-slate-950 transition">
+                        Keuangan & Pajak 10%
+                    </button>
+                    <button onclick="switchAdminTab('spots')" data-admin-nav="spots" class="admin-nav-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition">
+                        CRUD Spot & Menu
+                    </button>
+                    <button onclick="switchAdminTab('users')" data-admin-nav="users" class="admin-nav-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition">
+                        CRUD Akun Member
+                    </button>
+                </nav>
+
+                <!-- Switch Account / Logout -->
+                <div class="flex items-center gap-2.5">
+                    <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="admin-header-name" class="text-xs font-bold text-emerald-300">Admin Jaksel HQ</span>
+                    </div>
+                    <button onclick="logoutUser()"
+                        class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-xs font-bold text-amber-300 transition flex items-center gap-1.5">
+                        <i data-lucide="arrow-left-right" class="w-4 h-4"></i> Ganti Akun
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Admin Sub-nav -->
+            <div class="md:hidden flex gap-1.5 px-4 pb-3 overflow-x-auto no-scrollbar">
+                <button onclick="switchAdminTab('overview')" data-admin-nav="overview" class="admin-nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-400 text-slate-950 whitespace-nowrap">
+                    Keuangan & Pajak 10%
+                </button>
+                <button onclick="switchAdminTab('spots')" data-admin-nav="spots" class="admin-nav-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 whitespace-nowrap">
+                    CRUD Spot & Menu
+                </button>
+                <button onclick="switchAdminTab('users')" data-admin-nav="users" class="admin-nav-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 whitespace-nowrap">
+                    CRUD Akun Member
+                </button>
+            </div>
+        </header>
+
+        <!-- Admin Main Content -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6 space-y-6">
+            
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-card rounded-3xl p-5 border-emerald-500/35">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-400">Total Akumulasi Pajak (10%)</span>
+                        <div class="w-9 h-9 rounded-xl bg-emerald-400/15 text-emerald-400 flex items-center justify-center">
+                            <i data-lucide="landmark" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <p id="admin-kpi-tax" class="font-display text-2xl font-bold text-emerald-400 mt-3">Rp 0</p>
+                    <p class="text-[11px] text-slate-400 mt-1">10% dari omzet menu aktif</p>
+                </div>
+
+                <div class="glass-card rounded-3xl p-5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-400">Total Omzet Menu (Subtotal)</span>
+                        <div class="w-9 h-9 rounded-xl bg-indigo-400/15 text-indigo-400 flex items-center justify-center">
+                            <i data-lucide="utensils-crossed" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <p id="admin-kpi-omzet" class="font-display text-2xl font-bold text-white mt-3">Rp 0</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Biaya reservasi meja gratis (Rp 0)</p>
+                </div>
+
+                <div class="glass-card rounded-3xl p-5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-400">Jumlah Transaksi Aktif</span>
+                        <div class="w-9 h-9 rounded-xl bg-violet-400/15 text-violet-400 flex items-center justify-center">
+                            <i data-lucide="ticket" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <p id="admin-kpi-bookings" class="font-display text-2xl font-bold text-white mt-3">0</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Confirmed & Completed E-Tickets</p>
+                </div>
+
+                <div class="glass-card rounded-3xl p-5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-400">Katalog Spot / Akun Member</span>
+                        <div class="w-9 h-9 rounded-xl bg-sky-400/15 text-sky-400 flex items-center justify-center">
+                            <i data-lucide="store" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <p id="admin-kpi-spot-member" class="font-display text-2xl font-bold text-white mt-3">0 / 0</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Spot Jaksel / Member Terdaftar</p>
+                </div>
+            </div>
+
+            <!-- ADMIN TAB 1: KEUANGAN & PAJAK 10% (CRUD TRANSAKSI) -->
+            <section id="admin-tab-overview" class="admin-tab-content space-y-6 animate-fade-in">
+                <div class="glass-card rounded-3xl p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                        <div>
+                            <h2 class="font-display text-xl font-bold text-white">Buku Besar Keuangan & Pajak Perusahaan 10%</h2>
+                            <p class="text-xs text-slate-400">Pantau rincian pesanan menu member, ubah status tiket (Confirmed/Completed/Cancelled), atau hapus transaksi.</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-emerald-400/10 border border-emerald-400/30 text-emerald-300 text-xs font-bold w-fit">
+                            Reservasi: GRATIS • Pajak Menu: 10%
+                        </span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-400">
+                                    <th class="py-3 px-3">Tiket & Member</th>
+                                    <th class="py-3 px-3">Spot & Jadwal</th>
+                                    <th class="py-3 px-3">Rincian Menu Dipesan</th>
+                                    <th class="py-3 px-3 text-right">Subtotal Menu</th>
+                                    <th class="py-3 px-3 text-right text-emerald-400">Pajak (10%)</th>
+                                    <th class="py-3 px-3 text-right">Total Bayar</th>
+                                    <th class="py-3 px-3 text-center">Status & Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-transactions-tbody" class="divide-y divide-white/5 text-xs align-top">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ADMIN TAB 2: CRUD SPOT & MENU -->
+            <section id="admin-tab-spots" class="admin-tab-content hidden space-y-6 animate-fade-in">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Form Create / Update Spot & Menu Dinamis -->
+                    <div class="lg:col-span-5 glass-card rounded-3xl p-6 h-fit">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <h3 id="admin-spot-form-title" class="font-display text-lg font-bold text-white">Tambah Spot & Menu Baru</h3>
+                            <button type="button" id="admin-spot-cancel-edit-btn" onclick="resetAdminSpotForm()"
+                                class="hidden px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-amber-300 transition">
+                                Batal Edit
+                            </button>
+                        </div>
+                        <p id="admin-spot-form-subtitle" class="text-xs text-slate-400 mb-4">Buat spot Jaksel baru beserta daftar menu makanan & minumannya.</p>
+
+                        <form id="admin-spot-form" class="space-y-3">
+                            <input type="hidden" id="edit-spot-id" value="">
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Tempat</label>
+                                <input type="text" id="spot-form-name" required placeholder="cth: Scarlet's Cafe Senopati"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-white/10 text-sm text-white focus:outline-none focus:border-emerald-400">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Kawasan Jaksel</label>
+                                    <select id="spot-form-area" class="w-full px-3 py-2.5 rounded-xl bg-slate-950/90 border border-white/10 text-sm text-white focus:outline-none focus:border-emerald-400">
+                                        <option value="SCBD">SCBD</option>
+                                        <option value="Senopati">Senopati</option>
+                                        <option value="Kemang">Kemang</option>
+                                        <option value="Blok M">Blok M</option>
+                                        <option value="Cikajang">Cikajang</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Kategori / Vibe</label>
+                                    <select id="spot-form-cat" class="w-full px-3 py-2.5 rounded-xl bg-slate-950/90 border border-white/10 text-sm text-white focus:outline-none focus:border-emerald-400">
+                                        <option value="Coffee Shop">Coffee Shop</option>
+                                        <option value="Lounge & Rooftop">Lounge & Rooftop</option>
+                                        <option value="Creative Space">Creative Space</option>
+                                        <option value="Eatery & Live Music">Eatery & Live Music</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <div class="col-span-2">
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Alamat / Jam Buka</label>
+                                    <input type="text" id="spot-form-address" placeholder="cth: Jl. Cikajang No. 45 • 08:00 - 22:00"
+                                        class="w-full px-3 py-2 rounded-xl bg-slate-950/90 border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-400">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Rating</label>
+                                    <input type="number" id="spot-form-rating" step="0.1" min="1" max="5" value="4.8"
+                                        class="w-full px-3 py-2 rounded-xl bg-slate-950/90 border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-400">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">URL Foto Banner (Opsional)</label>
+                                <input type="url" id="spot-form-image" placeholder="https://images.unsplash.com/..."
+                                    class="w-full px-3.5 py-2 rounded-xl bg-slate-950/90 border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-400">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Deskripsi Spot</label>
+                                <textarea id="spot-form-desc" rows="2" required placeholder="cth: Bakehouse & cafe estetik dengan tiramisu viral..."
+                                    class="w-full px-3.5 py-2 rounded-xl bg-slate-950/90 border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-400 resize-none"></textarea>
+                            </div>
+
+                            <!-- Dynamic Menu Items Editor -->
+                            <div class="pt-2.5 border-t border-white/10 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <p class="text-xs font-bold text-emerald-400">Daftar Menu Makanan & Minuman</p>
+                                    <button type="button" onclick="addAdminMenuRow()"
+                                        class="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/30 text-[11px] font-bold text-indigo-300 transition">
+                                        + Tambah Menu
+                                    </button>
+                                </div>
+                                <div id="admin-dynamic-menu-rows" class="space-y-2 max-h-[240px] overflow-y-auto pr-1">
+                                    <!-- Dynamic rows rendered via JS -->
+                                </div>
+                            </div>
+
+                            <button type="submit" id="admin-spot-submit-btn"
+                                class="w-full py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-sm transition mt-2">
+                                + Simpan Spot & Menu Baru
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Read / Search / Edit / Delete Katalog Spot & Menu -->
+                    <div class="lg:col-span-7 glass-card rounded-3xl p-6 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-display text-lg font-bold text-white">Katalog Spot & Menu Mitra (<span id="admin-spots-count">0</span>)</h3>
+                                <p class="text-xs text-slate-400">Klik <strong>Edit</strong> untuk mengubah detail spot atau tambah/ubah/hapus item menu.</p>
+                            </div>
+                            <input type="text" id="admin-spot-search" oninput="renderAdminSpots()" placeholder="Cari nama spot / kawasan..."
+                                class="px-3.5 py-2 rounded-xl bg-slate-950/90 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 sm:w-56">
+                        </div>
+
+                        <div id="admin-spots-list" class="space-y-3.5">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ADMIN TAB 3: CRUD AKUN MEMBER -->
+            <section id="admin-tab-users" class="admin-tab-content hidden space-y-6 animate-fade-in">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Form Create / Update Member -->
+                    <div class="lg:col-span-4 glass-card rounded-3xl p-6 h-fit">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <h3 id="admin-user-form-title" class="font-display text-lg font-bold text-white">Tambah Akun Member</h3>
+                            <button type="button" id="admin-user-cancel-edit-btn" onclick="resetAdminUserForm()"
+                                class="hidden px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-amber-300 transition">
+                                Batal Edit
+                            </button>
+                        </div>
+                        <p id="admin-user-form-subtitle" class="text-xs text-slate-400 mb-4">Buat atau perbarui profil member komunitas jaksel.vibes.</p>
+
+                        <form id="admin-user-form" class="space-y-3">
+                            <input type="hidden" id="edit-user-id" value="">
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Lengkap</label>
+                                <input type="text" id="user-form-name" required placeholder="cth: Salsabila Putri"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-white/10 text-sm text-white focus:outline-none focus:border-emerald-400">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Username (@handle)</label>
+                                <input type="text" id="user-form-username" required placeholder="cth: salsa.cipete"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-white/10 text-sm text-white focus:outline-none focus:border-emerald-400">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Kawasan & Vibe Favorit</label>
+                                <select id="user-form-vibe"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-white/10 text-sm text-white focus:outline-none focus:border-emerald-400">
+                                    <option value="SCBD & Senopati • Coffee & WFC">SCBD & Senopati • Coffee & WFC</option>
+                                    <option value="Blok M Enthusiast • Skena & Eatery">Blok M Enthusiast • Skena & Eatery</option>
+                                    <option value="Kemang Chill • Rooftop & Live Music">Kemang Chill • Rooftop & Live Music</option>
+                                    <option value="Cikajang & Cipete • Slow Living">Cikajang & Cipete • Slow Living</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Status Keanggotaan</label>
+                                <select id="user-form-status"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-white/10 text-sm text-white focus:outline-none focus:border-emerald-400">
+                                    <option value="Active Member">Active Member</option>
+                                    <option value="VIP Jaksel Insider">VIP Jaksel Insider</option>
+                                    <option value="WFC Regular">WFC Regular</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Bio Singkat</label>
+                                <textarea id="user-form-bio" rows="2" required placeholder="cth: Suka hunting kopi susu & pastry di area Cikajang..."
+                                    class="w-full px-3.5 py-2 rounded-xl bg-slate-950/90 border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-400 resize-none"></textarea>
+                            </div>
+
+                            <button type="submit" id="admin-user-submit-btn"
+                                class="w-full py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-sm transition mt-2">
+                                + Simpan Akun Member
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Read / Update / Delete Daftar Member -->
+                    <div class="lg:col-span-8 glass-card rounded-3xl p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                            <div>
+                                <h3 class="font-display text-lg font-bold text-white">Daftar Akun Member & Kontribusi Pajak 10%</h3>
+                                <p class="text-xs text-slate-400">Kelola akun member (Edit profil/status atau Hapus akun) serta pantau kontribusi pajak 10%.</p>
+                            </div>
+                            <span id="admin-members-count-badge" class="px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-xs font-bold w-fit">
+                                0 Member
+                            </span>
+                        </div>
+                        <div id="admin-users-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: BUAT AJAKAN / UNDANGAN TEMAN JALAN                           -->
+    <!-- ===================================================================== -->
+    <div id="create-buddy-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass-card w-full max-w-md rounded-3xl p-6 animate-fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="buddy-modal-heading" class="font-display text-xl font-bold text-white">Buat Ajakan Hangout</h3>
+                <button onclick="closeCreateBuddyModal()" class="p-2 rounded-full bg-slate-900 text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form id="create-buddy-form" class="space-y-3.5">
+                <input type="hidden" id="buddy-target-user" value="">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Judul Undangan / Aktivitas</label>
+                    <input type="text" id="buddy-title" required placeholder="cth: WFC santai sambil nyobain Spanish Latte"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Spot Tujuan di Jaksel</label>
+                    <select id="buddy-spot" required
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-white/10 text-sm text-white focus:outline-none focus:border-violet-400">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Waktu Nongkrong</label>
+                        <input type="text" id="buddy-time" required placeholder="cth: Hari ini, 16:00"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Kuota Partner</label>
+                        <select id="buddy-quota"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-white/10 text-sm text-white focus:outline-none focus:border-violet-400">
+                            <option value="2">2 Orang</option>
+                            <option value="3" selected>3 Orang</option>
+                            <option value="4">4 Orang</option>
+                            <option value="6">6 Orang</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Catatan Vibe</label>
+                    <textarea id="buddy-desc" rows="2" required placeholder="cth: Reservasi meja gratis, pesen menu masing-masing ya!"
+                        class="w-full px-3.5 py-2 rounded-xl bg-slate-950/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400 resize-none"></textarea>
+                </div>
+                <button type="submit"
+                    class="w-full py-3 rounded-xl neon-gradient-btn text-white font-bold text-sm transition mt-2">
+                    Kirim Undangan Hangout
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ---------------------------------------------------------------------
+        // 0. CONSTANTS & BULLETPROOF FOOD/DRINK VISUAL GENERATOR
+        // ---------------------------------------------------------------------
+        const STORAGE_KEY = 'jaksel_vibes_v8_data';
+        const COMPANY_TAX_RATE = 0.10; // Pajak Perusahaan 10% dari Subtotal Menu
+
+        // Menghasilkan ilustrasi SVG tajam & berwarna tinggi (data-URI) sesuai kategori/nama menu
+        // sehingga gambar makanan & minuman PASTI langsung tampil meski file dibuka offline (file:///)
+        function buildIllustratedMenuSvg(name = '', type = 'Drink') {
+            const label = (name || '').toLowerCase();
+            const isFood = type === 'Food' || type === 'Makanan';
+
+            let bg1 = isFood ? '#451a03' : '#1e1b4b';
+            let bg2 = isFood ? '#92400e' : '#0f766e';
+            let art = '';
+
+            if (label.includes('mocktail') || label.includes('sunset') || label.includes('fizz') || label.includes('tea')) {
+                bg1 = '#4c0519'; bg2 = '#ea580c';
+                art = `
+                    <defs>
+                        <linearGradient id="drinkGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#fb7185"/>
+                            <stop offset="55%" stop-color="#f97316"/>
+                            <stop offset="100%" stop-color="#facc15"/>
+                        </linearGradient>
+                    </defs>
+                    <circle cx="84" cy="36" r="14" fill="#fde047" stroke="#f59e0b" stroke-width="3"/>
+                    <path d="M44 38 H84 L78 96 C77 101 73 104 68 104 H60 C55 104 51 101 50 96 Z" fill="url(#drinkGrad)" stroke="#ffffff" stroke-width="2.5"/>
+                    <rect x="52" y="48" width="11" height="11" rx="2" fill="#ffffff" fill-opacity="0.45" transform="rotate(12 52 48)"/>
+                    <rect x="66" y="60" width="10" height="10" rx="2" fill="#ffffff" fill-opacity="0.4" transform="rotate(-10 66 60)"/>
+                    <line x1="72" y1="22" x2="62" y2="88" stroke="#34d399" stroke-width="4" stroke-linecap="round"/>
+                `;
+            } else if (label.includes('matcha')) {
+                bg1 = '#064e3b'; bg2 = '#15803d';
+                art = `
+                    <rect x="44" y="34" width="40" height="68" rx="10" fill="#ecfdf5" stroke="#ffffff" stroke-width="2.5"/>
+                    <path d="M46 54 Q64 46 82 54 V92 C82 97 78 100 73 100 H55 C50 100 46 97 46 92 Z" fill="#4ade80"/>
+                    <path d="M46 44 Q64 38 82 44 V56 Q64 48 46 56 Z" fill="#854d0e" fill-opacity="0.65"/>
+                    <rect x="53" y="62" width="10" height="10" rx="2" fill="#ffffff" fill-opacity="0.45"/>
+                    <line x1="70" y1="20" x2="64" y2="85" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+                `;
+            } else if (label.includes('kopi') || label.includes('latte') || label.includes('espresso') || label.includes('flat white') || label.includes('brew') || !isFood) {
+                bg1 = '#27130c'; bg2 = '#78350f';
+                art = `
+                    <rect x="43" y="36" width="42" height="66" rx="10" fill="#fef3c7" stroke="#ffffff" stroke-width="2.5"/>
+                    <path d="M45 52 Q64 44 83 52 V92 C83 97 79 100 74 100 H54 C49 100 45 97 45 92 Z" fill="#92400e"/>
+                    <path d="M45 45 Q64 38 83 45 V55 Q64 47 45 55 Z" fill="#fde68a"/>
+                    <rect x="52" y="58" width="11" height="11" rx="2" fill="#ffffff" fill-opacity="0.35" transform="rotate(10 52 58)"/>
+                    <line x1="72" y1="20" x2="64" y2="88" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+                `;
+            } else if (label.includes('wagyu') || label.includes('donburi') || label.includes('sei') || label.includes('breakfast') || label.includes('salmon')) {
+                bg1 = '#3b0764'; bg2 = '#9a3412';
+                art = `
+                    <path d="M26 64 H102 C100 90 84 102 64 102 C44 102 28 90 26 64 Z" fill="#1e293b" stroke="#f8fafc" stroke-width="2.5"/>
+                    <ellipse cx="64" cy="63" rx="36" ry="11" fill="#fef3c7"/>
+                    <ellipse cx="52" cy="60" rx="14" ry="7" fill="#991b1b" stroke="#fca5a5" stroke-width="1.5"/>
+                    <ellipse cx="76" cy="61" rx="13" ry="6.5" fill="#7f1d1d" stroke="#fca5a5" stroke-width="1.5"/>
+                    <circle cx="64" cy="56" r="7" fill="#facc15" stroke="#fef08a" stroke-width="2"/>
+                    <path d="M42 44 Q46 34 42 26 M64 40 Q68 30 64 22 M84 44 Q88 34 84 26" stroke="#ffffff" stroke-opacity="0.65" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                `;
+            } else if (label.includes('calamari') || label.includes('fries') || label.includes('churros') || label.includes('pisang')) {
+                bg1 = '#422006'; bg2 = '#b45309';
+                art = `
+                    <ellipse cx="64" cy="84" rx="40" ry="14" fill="#f8fafc"/>
+                    <circle cx="52" cy="70" r="12" fill="none" stroke="#fbbf24" stroke-width="7"/>
+                    <circle cx="74" cy="71" r="12" fill="none" stroke="#f59e0b" stroke-width="7"/>
+                    <circle cx="63" cy="57" r="11" fill="none" stroke="#fde047" stroke-width="7"/>
+                    <circle cx="84" cy="82" r="8" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+                `;
+            } else {
+                bg1 = '#31102f'; bg2 = '#be185d';
+                art = `
+                    <ellipse cx="64" cy="86" rx="40" ry="13" fill="#f8fafc"/>
+                    <path d="M36 78 C42 46 86 46 92 78 Z" fill="#f59e0b" stroke="#fef3c7" stroke-width="2"/>
+                    <path d="M48 76 C52 54 76 54 80 76" fill="none" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="64" cy="46" r="6" fill="#fb7185"/>
+                `;
+            }
+
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+                <defs>
+                    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="${bg1}"/>
+                        <stop offset="100%" stop-color="${bg2}"/>
+                    </linearGradient>
+                </defs>
+                <rect width="128" height="128" rx="20" fill="url(#bg)"/>
+                ${art}
+            </svg>`;
+
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+        }
+
+        function getMenuFallbackImg(type, name = '') {
+            return buildIllustratedMenuSvg(name, type);
+        }
+
+        function getMenuImageUrl(item) {
+            if (!item) return buildIllustratedMenuSvg('', 'Drink');
+            const fallback = buildIllustratedMenuSvg(item.name, item.type);
+            if (item.image && typeof item.image === 'string' && item.image.trim().length > 0) {
+                return item.image.trim();
+            }
+            return fallback;
+        }
+
+        // ---------------------------------------------------------------------
+        // 1. SEED DATA AWAL (ADMIN HQ + 3 MEMBER + SPOTS + MENU BERFOTO + BOOKINGS)
+        // ---------------------------------------------------------------------
+        const DEFAULT_DATA = {
+            currentUserId: null,
+            users: [
+                {
+                    id: 'admin-hq',
+                    role: 'admin',
+                    name: 'Admin Jaksel HQ',
+                    username: 'admin.jaksel',
+                    vibe: 'Corporate HQ • Pajak 10% & CRUD Control',
+                    bio: 'Administrator utama jaksel.vibes untuk pengelolaan katalog spot, menu F&B, member, dan laporan pajak perusahaan 10%.',
+                    avatarColor: 'from-emerald-400 to-indigo-600',
+                    statusVibe: 'Super Admin',
+                    favorites: [],
+                    followingBuddies: []
+                },
+                {
+                    id: 'user-raka',
+                    role: 'member',
+                    name: 'Raka Pratama',
+                    username: 'raka.scbd',
+                    vibe: 'SCBD & Senopati • Coffee & WFC',
+                    bio: 'Product Manager SCBD, pecinta kopi susu & WFC.',
+                    avatarColor: 'from-indigo-500 to-emerald-400',
+                    statusVibe: 'VIP Jaksel Insider',
+                    favorites: ['spot-1', 'spot-2'],
+                    followingBuddies: ['user-nadia']
+                },
+                {
+                    id: 'user-nadia',
+                    role: 'member',
+                    name: 'Nadia Putri',
+                    username: 'nadia.senop',
+                    vibe: 'Senopati & Blok M • Aesthetic & Live Music',
+                    bio: 'Content Creator Senopati, suka spot estetik & live music.',
+                    avatarColor: 'from-violet-500 to-fuchsia-500',
+                    statusVibe: 'Active Member',
+                    favorites: ['spot-3', 'spot-4'],
+                    followingBuddies: ['user-raka', 'user-dimas']
+                },
+                {
+                    id: 'user-dimas',
+                    role: 'member',
+                    name: 'Dimas Aditya',
+                    username: 'dimas.kemang',
+                    vibe: 'Kemang & Cikajang • Kuliner Malam & Vinyl',
+                    bio: 'Musisi & kuliner malam area Kemang - Cipete.',
+                    avatarColor: 'from-sky-400 to-indigo-500',
+                    statusVibe: 'WFC Regular',
+                    favorites: ['spot-5'],
+                    followingBuddies: ['user-nadia']
+                }
+            ],
+            spots: [
+                {
+                    id: 'spot-1',
+                    name: 'Kopi Kalyan Cikajang',
+                    area: 'Cikajang',
+                    category: 'Coffee Shop',
+                    address: 'Jl. Cikajang No. 61, Kebayoran Baru • 07:00 - 22:00',
+                    rating: 4.9,
+                    image: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80',
+                    desc: 'Spot ikonik Cikajang dengan area outdoor luas, colokan melimpah untuk WFC, dan kopi susu gula aren legendaris.',
+                    menu: [
+                        { id: 'm-101', name: 'Iced Es Kopi Kalyan', type: 'Drink', price: 38000, image: 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=400&q=80' },
+                        { id: 'm-102', name: 'Spanish Oat Latte', type: 'Drink', price: 48000, image: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=400&q=80' },
+                        { id: 'm-103', name: 'Truffle Parmesan Fries', type: 'Food', price: 55000, image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=400&q=80' },
+                        { id: 'm-104', name: 'Almond Butter Croissant', type: 'Food', price: 42000, image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=400&q=80' }
+                    ]
+                },
+                {
+                    id: 'spot-2',
+                    name: 'Lucy In The Sky SCBD',
+                    area: 'SCBD',
+                    category: 'Lounge & Rooftop',
+                    address: 'Fairgrounds SCBD Lot 14 • 16:00 - 02:00',
+                    rating: 4.8,
+                    image: 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=800&q=80',
+                    desc: 'Bohemian rooftop lounge di jantung SCBD dengan panorama gedung pencakar langit dan sunset vibes.',
+                    menu: [
+                        { id: 'm-201', name: 'SCBD Sunset Mocktail', type: 'Drink', price: 65000, image: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=400&q=80' },
+                        { id: 'm-202', name: 'Wagyu Truffle Donburi', type: 'Food', price: 115000, image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=400&q=80' },
+                        { id: 'm-203', name: 'Crispy Calamari Rings', type: 'Food', price: 72000, image: 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=400&q=80' }
+                    ]
+                },
+                {
+                    id: 'spot-3',
+                    name: 'Toma Brasserie Senopati',
+                    area: 'Senopati',
+                    category: 'Creative Space',
+                    address: 'Jl. Suryo No. 32, Senopati • 08:00 - 23:00',
+                    rating: 4.8,
+                    image: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=800&q=80',
+                    desc: 'Ruang kreatif & bistro modern bernuansa tropis minimalis di Senopati untuk brunch maupun meeting santai.',
+                    menu: [
+                        { id: 'm-301', name: 'Uji Matcha Dirty Latte', type: 'Drink', price: 52000, image: 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=400&q=80' },
+                        { id: 'm-302', name: 'Toma Signature Eggs Benedict', type: 'Food', price: 88000, image: 'https://images.unsplash.com/photo-1608039829572-78524f79c4c7?auto=format&fit=crop&w=400&q=80' },
+                        { id: 'm-303', name: 'Burnt Basque Cheesecake', type: 'Food', price: 58000, image: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=400&q=80' }
+                    ]
+                },
+                {
+                    id: 'spot-4',
+                    name: 'M Bloc Space Melawai',
+                    area: 'Blok M',
+                    category: 'Creative Space',
+                    address: 'Jl. Panglima Polim No. 37, Blok M • 10:00 - 23:00',
+                    rating: 4.9,
+                    image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80',
+                    desc: 'Hub kreatif skena Blok M dengan kurasi kuliner lokal, toko vinyl, mural estetik, dan panggung live music.',
+                    menu: [
+                        { id: 'm-401', name: 'Es Kopi Susu Melawai', type: 'Drink', price: 32000, image: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=400&q=80' },
+                        { id: 'm-402', name: 'Sei Sapi Sambal Luat Platter', type: 'Food', price: 68000, image: 'https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?auto=format&fit=crop&w=400&q=80' },
+                        { id: 'm-403', name: 'Pisang Goreng Madu Wijen', type: 'Food', price: 35000, image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=400&q=80' }
+                    ]
+                },
+                {
+                    id: 'spot-5',
+                    name: 'Antipodean Kemang',
+                    area: 'Kemang',
+                    category: 'Eatery & Live Music',
+                    address: 'Jl. Kemang Selatan I No. 8 • 08:00 - 23:30',
+                    rating: 4.7,
+                    image: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80',
+                    desc: 'All-day brunch & malam akustik santai di jantung Kemang dengan racikan espresso klasik.',
+                    menu: [
+                        { id: 'm-501', name: 'Flat White Double Shot', type: 'Drink', price: 42000, image: 'https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=400&q=80' },
+                        { id: 'm-502', name: 'Big Breakfast Kemang Plate', type: 'Food', price: 95000, image: 'https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=400&q=80' },
+                        { id: 'm-503', name: 'Lemon Berry Iced Tea', type: 'Drink', price: 36000, image: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=400&q=80' }
+                    ]
+                },
+                {
+                    id: 'spot-6',
+                    name: 'Filosofi Kopi Melawai',
+                    area: 'Blok M',
+                    category: 'Coffee Shop',
+                    address: 'Jl. Melawai 6 No. 8, Kebayoran Baru • 08:00 - 23:00',
+                    rating: 4.8,
+                    image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=80',
+                    desc: 'Kedai kopi ikonik kawasan Melawai Blok M dengan racikan biji kopi Nusantara pilihan dan suasana hangat.',
+                    menu: [
+                        { id: 'm-601', name: 'Kopi Tiwus Manual Brew', type: 'Drink', price: 35000, image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=400&q=80' },
+                        { id: 'm-602', name: 'Es Kopi Lestari Gula Aren', type: 'Drink', price: 34000, image: 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=400&q=80' },
+                        { id: 'm-603', name: 'Churros Cinnamon Chocolate', type: 'Food', price: 38000, image: 'https://images.unsplash.com/photo-1624371414361-e670edf4898d?auto=format&fit=crop&w=400&q=80' }
+                    ]
+                }
+            ],
+            buddyPosts: [
+                {
+                    id: 'buddy-1',
+                    creatorId: 'user-raka',
+                    title: 'WFC Sore & Ngopi Sebelum Macet SCBD',
+                    spotId: 'spot-1',
+                    spotName: 'Kopi Kalyan Cikajang',
+                    area: 'Cikajang • Coffee Shop',
+                    time: 'Hari ini, 16:00 WIB',
+                    quota: 4,
+                    desc: 'Cari teman kerja santai atau ngobrol produk/startup di Cikajang. Meja gratis, pesen kopi masing-masing!',
+                    participants: ['user-raka', 'user-nadia']
+                },
+                {
+                    id: 'buddy-2',
+                    creatorId: 'user-nadia',
+                    title: 'Hunting Foto & Vinyl Night di M Bloc',
+                    spotId: 'spot-4',
+                    spotName: 'M Bloc Space Melawai',
+                    area: 'Blok M • Creative Space',
+                    time: 'Sabtu, 19:00 WIB',
+                    quota: 4,
+                    desc: 'Nongkrong malam minggu di Blok M sambil dengerin live acoustic & kulineran Sei Sapi.',
+                    participants: ['user-nadia', 'user-dimas']
+                },
+                {
+                    id: 'buddy-3',
+                    creatorId: 'user-dimas',
+                    title: 'Acoustic Chill & Dinner Kemang',
+                    spotId: 'spot-5',
+                    spotName: 'Antipodean Kemang',
+                    area: 'Kemang • Eatery & Live Music',
+                    time: 'Minggu, 18:30 WIB',
+                    quota: 3,
+                    desc: 'Sesi ngobrol musik & kuliner malam santai area Kemang Selatan.',
+                    participants: ['user-dimas']
+                }
+            ],
+            bookings: [
+                {
+                    id: 'JV-8421',
+                    userId: 'user-raka',
+                    spotId: 'spot-1',
+                    spotName: 'Kopi Kalyan Cikajang',
+                    area: 'Cikajang',
+                    date: '2026-12-06',
+                    time: '16:00',
+                    guests: '2 Orang (Gratis)',
+                    notes: 'Meja outdoor dekat colokan',
+                    items: [
+                        { id: 'm-102', name: 'Spanish Oat Latte', price: 48000, qty: 2, image: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=400&q=80' },
+                        { id: 'm-103', name: 'Truffle Parmesan Fries', price: 55000, qty: 1, image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=400&q=80' }
+                    ],
+                    subtotalMenu: 151000,
+                    taxAmount: 15100,
+                    totalAmount: 166100,
+                    status: 'Confirmed'
+                },
+                {
+                    id: 'JV-9104',
+                    userId: 'user-nadia',
+                    spotId: 'spot-3',
+                    spotName: 'Toma Brasserie Senopati',
+                    area: 'Senopati',
+                    date: '2026-12-07',
+                    time: '11:30',
+                    guests: '2 Orang (Gratis)',
+                    notes: 'Area terang dekat jendela untuk foto',
+                    items: [
+                        { id: 'm-301', name: 'Uji Matcha Dirty Latte', price: 52000, qty: 2, image: 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=400&q=80' },
+                        { id: 'm-303', name: 'Burnt Basque Cheesecake', price: 58000, qty: 1, image: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=400&q=80' }
+                    ],
+                    subtotalMenu: 162000,
+                    taxAmount: 16200,
+                    totalAmount: 178200,
+                    status: 'Confirmed'
+                },
+                {
+                    id: 'JV-7732',
+                    userId: 'user-dimas',
+                    spotId: 'spot-5',
+                    spotName: 'Antipodean Kemang',
+                    area: 'Kemang',
+                    date: '2026-12-05',
+                    time: '19:00',
+                    guests: '4 Orang (Gratis)',
+                    notes: 'Dekat panggung akustik',
+                    items: [
+                        { id: 'm-501', name: 'Flat White Double Shot', price: 42000, qty: 2, image: 'https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=400&q=80' },
+                        { id: 'm-502', name: 'Big Breakfast Kemang Plate', price: 95000, qty: 1, image: 'https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=400&q=80' }
+                    ],
+                    subtotalMenu: 179000,
+                    taxAmount: 17900,
+                    totalAmount: 196900,
+                    status: 'Completed'
+                }
+            ]
+        };
+
+        // ---------------------------------------------------------------------
+        // 2. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+        // ---------------------------------------------------------------------
+        let appState = loadState();
+        let activeTab = 'explore';
+        let activeAdminTab = 'overview';
+        let activeSpotArea = 'Semua';
+        let activeBuddyArea = 'Semua';
+        let activeProfileSubTab = 'my-bookings';
+        let selectedMenuQuantities = {};
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+                const parsed = JSON.parse(raw);
+                // Pastikan setiap item menu lama yang belum punya foto tetap mendapat ilustrasi visual
+                (parsed.spots || []).forEach(spot => {
+                    (spot.menu || []).forEach(m => {
+                        if (!m.image) m.image = buildIllustratedMenuSvg(m.name, m.type);
+                    });
+                });
+                return parsed;
+            } catch (err) {
+                return JSON.parse(JSON.stringify(DEFAULT_DATA));
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (err) {
+                console.warn('Gagal menyimpan state ke localStorage:', err);
+            }
+        }
+
+        function resetDemoData() {
+            localStorage.removeItem(STORAGE_KEY);
+            appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            saveState();
+            selectedMenuQuantities = {};
+            renderAuthScreen();
+            showToast('Seluruh data bawaan berhasil di-reset!', 'info');
+        }
+
+        function getCurrentUser() {
+            if (!appState.currentUserId) return null;
+            return appState.users.find(u => u.id === appState.currentUserId) || null;
+        }
+
+        // ---------------------------------------------------------------------
+        // 3. UI UTILITIES (CURRENCY, INITIALS, TOAST, ICONS)
+        // ---------------------------------------------------------------------
+        function formatRupiah(amount) {
+            return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+        }
+
+        function getInitials(name) {
+            return (name || 'JV')
+                .split(' ')
+                .slice(0, 2)
+                .map(n => n[0])
+                .join('')
+                .toUpperCase();
+        }
+
+        function refreshIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const colors = {
+                success: 'border-emerald-400/40 bg-slate-950/95 text-emerald-300',
+                info: 'border-indigo-400/40 bg-slate-950/95 text-indigo-300',
+                warning: 'border-amber-400/40 bg-slate-950/95 text-amber-300'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto p-3.5 rounded-2xl border backdrop-blur-xl shadow-xl text-xs font-semibold flex items-center gap-2.5 animate-fade-in ${colors[type] || colors.success}`;
+            toast.innerHTML = `
+                <span class="w-2 h-2 rounded-full bg-current shrink-0"></span>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-6px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 3000);
+        }
+
+        // ---------------------------------------------------------------------
+        // 4. AUTHENTICATION & ROLE GATE (PRIVATE USERNAME LOGIN)
+        // ---------------------------------------------------------------------
+        function switchAuthTab(mode) {
+            const loginBtn = document.getElementById('auth-tab-btn-login');
+            const regBtn = document.getElementById('auth-tab-btn-register');
+            const loginPanel = document.getElementById('auth-panel-login');
+            const regPanel = document.getElementById('auth-panel-register');
+
+            if (mode === 'login') {
+                loginBtn.className = 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-indigo-500 to-violet-600 text-white transition flex items-center justify-center gap-2';
+                regBtn.className = 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition flex items-center justify-center gap-2';
+                loginPanel.classList.remove('hidden');
+                regPanel.classList.add('hidden');
+            } else {
+                regBtn.className = 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-indigo-500 to-violet-600 text-white transition flex items-center justify-center gap-2';
+                loginBtn.className = 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition flex items-center justify-center gap-2';
+                regPanel.classList.remove('hidden');
+                loginPanel.classList.add('hidden');
+            }
+            clearLoginError();
+            refreshIcons();
+        }
+
+        function renderAuthScreen() {
+            const loginInput = document.getElementById('login-username');
+            if (loginInput) {
+                loginInput.value = '';
+                loginInput.type = 'password';
+            }
+            const toggleIcon = document.getElementById('toggle-username-icon');
+            if (toggleIcon) {
+                toggleIcon.setAttribute('data-lucide', 'eye');
+            }
+            switchAuthTab('login');
+            clearLoginError();
+            refreshIcons();
+        }
+
+        function toggleUsernameMask() {
+            const input = document.getElementById('login-username');
+            const icon = document.getElementById('toggle-username-icon');
+            if (!input || !icon) return;
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            refreshIcons();
+        }
+
+        function clearLoginError() {
+            const errBox = document.getElementById('login-error-box');
+            if (errBox) errBox.classList.add('hidden');
+        }
+
+        function showLoginError(message) {
+            const errBox = document.getElementById('login-error-box');
+            const errText = document.getElementById('login-error-text');
+            if (errBox && errText) {
+                errText.textContent = message;
+                errBox.classList.remove('hidden');
+            }
+            refreshIcons();
+        }
+
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const rawInput = document.getElementById('login-username').value.trim().replace(/^@/, '').toLowerCase();
+            if (!rawInput) {
+                showLoginError('Silakan masukkan username akunmu terlebih dahulu.');
+                return;
+            }
+
+            const matchedUser = appState.users.find(u => u.username.toLowerCase() === rawInput);
+            if (!matchedUser) {
+                showLoginError('Username tidak ditemukan. Pastikan ejaan benar atau buat akun baru melalui tab Daftar Member.');
+                return;
+            }
+
+            clearLoginError();
+            document.getElementById('login-username').value = '';
+            loginAsUser(matchedUser.id);
+        });
+
+        function loginAsUser(userId) {
+            const user = appState.users.find(u => u.id === userId);
+            if (!user) return;
+
+            appState.currentUserId = user.id;
+            saveState();
+
+            const authScreen = document.getElementById('auth-screen');
+            authScreen.classList.add('hidden');
+            authScreen.classList.remove('flex');
+
+            if (user.role === 'admin') {
+                document.getElementById('main-app').classList.add('hidden');
+                document.getElementById('main-app').classList.remove('flex');
+                document.getElementById('admin-app').classList.remove('hidden');
+                document.getElementById('admin-app').classList.add('flex');
+                document.getElementById('admin-header-name').textContent = user.name;
+                switchAdminTab('overview');
+                showToast(`Masuk sebagai ${user.name} (Admin HQ)`, 'info');
+            } else {
+                document.getElementById('admin-app').classList.add('hidden');
+                document.getElementById('admin-app').classList.remove('flex');
+                document.getElementById('main-app').classList.remove('hidden');
+                document.getElementById('main-app').classList.add('flex');
+                selectedMenuQuantities = {};
+                updateUserUI();
+                switchTab('explore');
+                showToast(`Halo ${user.name}! Kamu masuk sebagai Member (@${user.username}).`);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            refreshIcons();
+        }
+
+        function logoutUser() {
+            appState.currentUserId = null;
+            saveState();
+
+            document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('flex');
+            document.getElementById('admin-app').classList.add('hidden');
+            document.getElementById('admin-app').classList.remove('flex');
+
+            const authScreen = document.getElementById('auth-screen');
+            authScreen.classList.remove('hidden');
+            authScreen.classList.add('flex');
+
+            renderAuthScreen();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('Kembali ke halaman login.', 'info');
+        }
+
+        document.getElementById('register-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            let username = document.getElementById('reg-username').value.trim().replace(/^@/, '').toLowerCase().replace(/\s+/g, '.');
+            const vibe = document.getElementById('reg-vibe').value;
+            const bio = document.getElementById('reg-bio').value.trim();
+
+            if (!name || !username) return;
+
+            if (appState.users.some(u => u.username === username)) {
+                username = `${username}.${Math.floor(10 + Math.random() * 89)}`;
+            }
+
+            const gradients = [
+                'from-indigo-500 to-violet-500',
+                'from-violet-500 to-fuchsia-500',
+                'from-emerald-400 to-teal-500',
+                'from-sky-400 to-indigo-500'
+            ];
+
+            const newUser = {
+                id: 'user-' + Date.now(),
+                role: 'member',
+                name,
+                username,
+                vibe,
+                bio,
+                avatarColor: gradients[appState.users.length % gradients.length],
+                statusVibe: 'Active Member',
+                favorites: [],
+                followingBuddies: []
+            };
+
+            appState.users.push(newUser);
+            this.reset();
+            loginAsUser(newUser.id);
+        });
+
+        function updateUserUI() {
+            const user = getCurrentUser();
+            if (!user) return;
+
+            const initials = getInitials(user.name);
+            
+            const headerAvatar = document.getElementById('header-avatar');
+            headerAvatar.textContent = initials;
+            headerAvatar.className = `w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white bg-gradient-to-br ${user.avatarColor}`;
+            document.getElementById('header-user-name').textContent = user.name.split(' ')[0];
+            document.getElementById('header-user-handle').textContent = `@${user.username}`;
+
+            document.getElementById('welcome-user-name').textContent = user.name.split(' ')[0];
+            document.getElementById('booking-owner-name').textContent = user.name.split(' ')[0];
+
+            const profAvatar = document.getElementById('profile-avatar');
+            profAvatar.textContent = initials;
+            profAvatar.className = `w-20 h-20 rounded-3xl bg-gradient-to-br ${user.avatarColor} text-white font-display font-bold text-3xl flex items-center justify-center shadow-xl shrink-0`;
+            document.getElementById('profile-name').textContent = user.name;
+            document.getElementById('profile-vibe').textContent = user.vibe;
+            document.getElementById('profile-handle').textContent = `@${user.username}`;
+            document.getElementById('profile-status-badge').textContent = user.statusVibe || 'Active Member';
+            document.getElementById('profile-bio').textContent = user.bio;
+
+            const myBookings = appState.bookings.filter(b => b.userId === user.id);
+            const myActiveBookings = myBookings.filter(b => b.status !== 'Cancelled');
+            const totalPersonalTax = myActiveBookings.reduce((sum, b) => sum + (b.taxAmount || 0), 0);
+            const myBuddiesCount = (user.followingBuddies || []).length;
+
+            document.getElementById('stat-bookings').textContent = myBookings.length;
+            document.getElementById('stat-tax-paid').textContent = formatRupiah(totalPersonalTax);
+            document.getElementById('stat-buddies').textContent = myBuddiesCount;
+            document.getElementById('stat-favorites').textContent = (user.favorites || []).length;
+        }
+
+        // ---------------------------------------------------------------------
+        // 5. MEMBER NAVIGATION TABS
+        // ---------------------------------------------------------------------
+        function switchTab(tabName) {
+            activeTab = tabName;
+
+            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isTarget = btn.getAttribute('data-nav') === tabName;
+                if (isTarget) {
+                    btn.classList.add('bg-gradient-to-r', 'from-indigo-500', 'to-violet-600', 'text-white');
+                    btn.classList.remove('text-slate-400', 'hover:text-white');
+                } else {
+                    btn.classList.remove('bg-gradient-to-r', 'from-indigo-500', 'to-violet-600', 'text-white');
+                    btn.classList.add('text-slate-400', 'hover:text-white');
+                }
+            });
+
+            if (tabName === 'explore') renderSpots();
+            if (tabName === 'booking') renderBookingTab();
+            if (tabName === 'buddy') renderBuddyTab();
+            if (tabName === 'profile') renderProfileTab();
+            refreshIcons();
+        }
+
+        // ---------------------------------------------------------------------
+        // 6. TAB 1: JELAJAHI TEMPAT
+        // ---------------------------------------------------------------------
+        function setSpotArea(area) {
+            activeSpotArea = area;
+            document.querySelectorAll('.spot-area-btn').forEach(btn => {
+                if (btn.getAttribute('data-area') === area) {
+                    btn.className = 'spot-area-btn px-4 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap bg-gradient-to-r from-indigo-500 to-violet-600 text-white transition';
+                } else {
+                    btn.className = 'spot-area-btn px-4 py-2.5 rounded-2xl text-xs font-semibold whitespace-nowrap bg-slate-900/90 text-slate-300 hover:bg-slate-800 border border-white/5 transition';
+                }
+            });
+            renderSpots();
+        }
+
+        function toggleFavoriteSpot(spotId) {
+            const user = getCurrentUser();
+            if (!user) return;
+            if (!user.favorites) user.favorites = [];
+
+            const idx = user.favorites.indexOf(spotId);
+            if (idx > -1) {
+                user.favorites.splice(idx, 1);
+                showToast('Dihapus dari tempat favorit.', 'info');
+            } else {
+                user.favorites.push(spotId);
+                showToast('Disimpan ke tempat favoritmu!');
+            }
+            saveState();
+            updateUserUI();
+            renderSpots();
+            if (activeTab === 'profile') renderProfileTab();
+        }
+
+        function quickBookSpot(spotId) {
+            selectedMenuQuantities = {};
+            switchTab('booking');
+            const select = document.getElementById('book-spot');
+            if (select) {
+                select.value = spotId;
+                onBookingSpotChange();
+            }
+            showToast('Spot dipilih! Reservasi GRATIS, pilih menu makanan/minumanmu.', 'info');
+        }
+
+        function renderSpots() {
+            const user = getCurrentUser();
+            const query = (document.getElementById('spot-search')?.value || '').toLowerCase();
+            const grid = document.getElementById('spots-grid');
+
+            const filtered = appState.spots.filter(spot => {
+                const matchArea = activeSpotArea === 'Semua' || spot.area.toLowerCase() === activeSpotArea.toLowerCase();
+                const matchQuery =
+                    spot.name.toLowerCase().includes(query) ||
+                    spot.area.toLowerCase().includes(query) ||
+                    spot.category.toLowerCase().includes(query) ||
+                    spot.desc.toLowerCase().includes(query) ||
+                    (spot.menu || []).some(m => m.name.toLowerCase().includes(query));
+                return matchArea && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full glass-card rounded-3xl p-10 text-center">
+                        <p class="text-white font-bold">Spot atau menu tidak ditemukan</p>
+                        <p class="text-xs text-slate-400 mt-1">Coba pilih filter kawasan lain atau kata kunci seperti "SCBD", "Senopati", "Blok M", "Spanish Latte".</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(spot => {
+                const isFav = user?.favorites?.includes(spot.id);
+                return `
+                    <article class="glass-card rounded-3xl overflow-hidden flex flex-col justify-between group">
+                        <div>
+                            <div class="relative h-44 overflow-hidden bg-slate-900">
+                                <img src="${spot.image}" alt="${spot.name}"
+                                    onerror="this.src='https://placehold.co/800x500/101018/8B5CF6?text=${encodeURIComponent(spot.name)}'"
+                                    class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent"></div>
+                                
+                                <div class="absolute top-3 left-3 right-3 flex items-center justify-between">
+                                    <span class="px-3 py-1 rounded-full bg-slate-950/85 backdrop-blur-md border border-white/10 text-[11px] font-bold text-emerald-400 flex items-center gap-1">
+                                        <i data-lucide="map-pin" class="w-3 h-3"></i> ${spot.area}
+                                    </span>
+                                    <button onclick="toggleFavoriteSpot('${spot.id}')"
+                                        class="w-9 h-9 rounded-full bg-slate-950/85 backdrop-blur-md border border-white/10 flex items-center justify-center transition ${isFav ? 'text-rose-400' : 'text-slate-300 hover:text-white'}">
+                                        <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-rose-400' : ''}"></i>
+                                    </button>
+                                </div>
+
+                                <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs">
+                                    <span class="px-2.5 py-1 rounded-lg bg-black/80 backdrop-blur-sm text-amber-300 font-bold flex items-center gap-1">
+                                        <i data-lucide="star" class="w-3 h-3 fill-amber-300"></i> ${spot.rating || 4.8}
+                                    </span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 backdrop-blur-sm text-emerald-300 font-bold text-[11px]">
+                                        Reservasi GRATIS
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="p-5">
+                                <p class="text-[11px] font-semibold text-indigo-400 uppercase tracking-wider">${spot.category}</p>
+                                <h3 class="font-display text-lg font-bold text-white mt-0.5">${spot.name}</h3>
+                                <p class="text-xs text-slate-400 mt-1 line-clamp-2 leading-relaxed">${spot.desc}</p>
+
+                                <div class="mt-3.5 p-3 rounded-2xl bg-slate-950/85 border border-white/5 space-y-2">
+                                    <p class="text-[10px] font-bold uppercase tracking-wider text-violet-300 flex items-center gap-1">
+                                        <i data-lucide="utensils" class="w-3 h-3"></i> Signature Menu Makanan & Minuman
+                                    </p>
+                                    ${(spot.menu || []).map(m => {
+                                        const fallbackUrl = buildIllustratedMenuSvg(m.name, m.type);
+                                        const imgUrl = getMenuImageUrl(m);
+                                        return `
+                                            <div class="flex items-center justify-between gap-2.5 text-xs p-1.5 rounded-xl bg-white/[0.02] border border-white/5">
+                                                <div class="flex items-center gap-2.5 min-w-0">
+                                                    <img src="${imgUrl}" alt="${m.name}"
+                                                        onerror="this.onerror=null;this.src='${fallbackUrl}'"
+                                                        class="w-11 h-11 rounded-xl object-cover border border-white/15 shrink-0 bg-slate-900 shadow-sm">
+                                                    <div class="min-w-0">
+                                                        <span class="text-slate-200 font-medium block truncate">${m.name}</span>
+                                                        <span class="text-[10px] text-slate-400">${m.type || 'Menu'}</span>
+                                                    </div>
+                                                </div>
+                                                <span class="text-emerald-400 font-semibold shrink-0">${formatRupiah(m.price)}</span>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="px-5 pb-5 pt-1 grid grid-cols-2 gap-2.5">
+                            <button onclick="quickBookSpot('${spot.id}')"
+                                class="py-2.5 px-3 rounded-xl neon-gradient-btn text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="ticket" class="w-3.5 h-3.5"></i> Booking Menu
+                            </button>
+                            <button onclick="openCreateBuddyModal('${spot.id}')"
+                                class="py-2.5 px-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-white/10 text-white font-semibold text-xs transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-400"></i> Ajak Jalan
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+            refreshIcons();
+        }
+
+        // ---------------------------------------------------------------------
+        // 7. TAB 2: BOOKING TEMPAT & MENU (PAJAK PERUSAHAAN 10%)
+        // ---------------------------------------------------------------------
+        function renderBookingTab() {
+            const select = document.getElementById('book-spot');
+            const currentVal = select.value;
+            select.innerHTML = appState.spots.map(s => `<option value="${s.id}">${s.name} — ${s.area} (${s.category})</option>`).join('');
+            if (currentVal && appState.spots.some(s => s.id === currentVal)) {
+                select.value = currentVal;
+            }
+
+            const dateInput = document.getElementById('book-date');
+            if (!dateInput.value) {
+                const tomorrow = new Date();
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                dateInput.value = tomorrow.toISOString().split('T')[0];
+            }
+
+            renderBookingMenuSelector();
+            updateBookingSummary();
+            renderUserTicketsList();
+        }
+
+        function onBookingSpotChange() {
+            selectedMenuQuantities = {};
+            renderBookingMenuSelector();
+            updateBookingSummary();
+        }
+
+        function changeMenuQuantity(menuId, delta) {
+            const currentQty = selectedMenuQuantities[menuId] || 0;
+            const nextQty = Math.max(0, currentQty + delta);
+            if (nextQty === 0) {
+                delete selectedMenuQuantities[menuId];
+            } else {
+                selectedMenuQuantities[menuId] = nextQty;
+            }
+            renderBookingMenuSelector();
+            updateBookingSummary();
+        }
+
+        function renderBookingMenuSelector() {
+            const spotId = document.getElementById('book-spot')?.value;
+            const spot = appState.spots.find(s => s.id === spotId) || appState.spots[0];
+            const container = document.getElementById('booking-menu-selector');
+            if (!spot || !container) return;
+
+            container.innerHTML = (spot.menu || []).map(item => {
+                const qty = selectedMenuQuantities[item.id] || 0;
+                const itemSubtotal = item.price * qty;
+                const isSelected = qty > 0;
+                const fallbackUrl = buildIllustratedMenuSvg(item.name, item.type);
+                const imgUrl = getMenuImageUrl(item);
+                const isFood = item.type === 'Food' || item.type === 'Makanan';
+
+                return `
+                    <div class="p-3 rounded-2xl border transition flex items-center justify-between gap-3 ${isSelected ? 'bg-emerald-500/10 border-emerald-400/45 shadow-md shadow-emerald-500/10' : 'bg-slate-950/85 border-white/5 hover:border-white/15'}">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="relative shrink-0">
+                                <img src="${imgUrl}" alt="${item.name}"
+                                    onerror="this.onerror=null;this.src='${fallbackUrl}'"
+                                    class="w-16 h-16 rounded-xl object-cover border border-white/15 bg-slate-900 shadow-md">
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${isFood ? 'bg-amber-500/15 text-amber-300 border border-amber-400/25' : 'bg-sky-500/15 text-sky-300 border border-sky-400/25'}">
+                                        ${item.type || 'Menu'}
+                                    </span>
+                                    <p class="font-bold text-xs sm:text-sm text-white truncate">${item.name}</p>
+                                </div>
+                                <div class="flex items-center gap-2 mt-1 flex-wrap">
+                                    <span class="text-xs text-emerald-400 font-bold">${formatRupiah(item.price)}</span>
+                                    ${isSelected ? `<span class="text-[11px] text-indigo-300 font-semibold">• Subtotal: ${formatRupiah(itemSubtotal)}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="changeMenuQuantity('${item.id}', -1)"
+                                class="w-8 h-8 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 text-white font-bold flex items-center justify-center transition ${qty === 0 ? 'opacity-40 cursor-not-allowed' : ''}">
+                                -
+                            </button>
+                            <span class="w-5 text-center text-xs font-bold text-white">${qty}</span>
+                            <button type="button" onclick="changeMenuQuantity('${item.id}', 1)"
+                                class="w-8 h-8 rounded-xl ${isSelected ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950' : 'bg-indigo-500 hover:bg-indigo-400 text-white'} font-bold flex items-center justify-center transition">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getSelectedMenuBreakdown() {
+            const spotId = document.getElementById('book-spot')?.value;
+            const spot = appState.spots.find(s => s.id === spotId) || appState.spots[0];
+            if (!spot) return { spot: null, items: [], totalQty: 0, subtotalMenu: 0, taxAmount: 0, totalAmount: 0 };
+
+            const items = [];
+            let totalQty = 0;
+            let subtotalMenu = 0;
+
+            (spot.menu || []).forEach(m => {
+                const qty = selectedMenuQuantities[m.id] || 0;
+                if (qty > 0) {
+                    items.push({
+                        id: m.id,
+                        name: m.name,
+                        type: m.type,
+                        price: m.price,
+                        image: getMenuImageUrl(m),
+                        qty
+                    });
+                    totalQty += qty;
+                    subtotalMenu += m.price * qty;
+                }
+            });
+
+            // Pajak Perusahaan 10% dari Subtotal Menu
+            const taxAmount = Math.round(subtotalMenu * COMPANY_TAX_RATE);
+            const totalAmount = subtotalMenu + taxAmount;
+
+            return { spot, items, totalQty, subtotalMenu, taxAmount, totalAmount };
+        }
+
+        function updateBookingSummary() {
+            const { totalQty, subtotalMenu, taxAmount, totalAmount } = getSelectedMenuBreakdown();
+
+            document.getElementById('selected-menu-count-badge').textContent = `${totalQty} Item Dipilih`;
+            document.getElementById('preview-subtotal').textContent = formatRupiah(subtotalMenu);
+            document.getElementById('preview-tax').textContent = formatRupiah(taxAmount);
+            document.getElementById('preview-total').textContent = formatRupiah(totalAmount);
+        }
+
+        document.getElementById('booking-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user = getCurrentUser();
+            if (!user) return;
+
+            const { spot, items, subtotalMenu, taxAmount, totalAmount } = getSelectedMenuBreakdown();
+            if (!spot) return;
+
+            if (items.length === 0) {
+                showToast('Pilih minimal 1 menu makanan atau minuman terlebih dahulu!', 'warning');
+                return;
+            }
+
+            const date = document.getElementById('book-date').value;
+            const time = document.getElementById('book-time').value;
+            const guests = document.getElementById('book-guests').value;
+            const notes = document.getElementById('book-notes').value.trim();
+
+            const newBooking = {
+                id: 'JV-' + Math.floor(1000 + Math.random() * 9000),
+                userId: user.id,
+                spotId: spot.id,
+                spotName: spot.name,
+                area: spot.area,
+                date,
+                time,
+                guests,
+                notes,
+                items,
+                subtotalMenu,
+                taxAmount,
+                totalAmount,
+                status: 'Confirmed'
+            };
+
+            appState.bookings.unshift(newBooking);
+            saveState();
+            updateUserUI();
+
+            selectedMenuQuantities = {};
+            document.getElementById('book-notes').value = '';
+            renderBookingTab();
+            showToast(`E-Ticket terbit! Reservasi GRATIS, Pajak Perusahaan 10% (${formatRupiah(taxAmount)}).`);
+        });
+
+        function renderUserTicketsList() {
+            const user = getCurrentUser();
+            if (!user) return;
+
+            const myBookings = appState.bookings.filter(b => b.userId === user.id);
+            document.getElementById('booking-total-pill').textContent = `${myBookings.length} Tiket`;
+            const listEl = document.getElementById('user-bookings-list');
+
+            if (myBookings.length === 0) {
+                listEl.innerHTML = `
+                    <div class="glass-card rounded-3xl p-8 text-center">
+                        <p class="text-white font-bold">Belum ada E-Ticket untuk ${user.name}</p>
+                        <p class="text-xs text-slate-400 mt-1">Pilih tempat & menu makanan/minuman di sebelah kiri untuk menerbitkan E-Ticket.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = myBookings.map(b => renderTicketCard(b, user)).join('');
+            refreshIcons();
+        }
+
+        function renderTicketCard(b, user) {
+            const subtotalMenu = b.subtotalMenu || 0;
+            const taxAmount = b.taxAmount !== undefined ? b.taxAmount : Math.round(subtotalMenu * COMPANY_TAX_RATE);
+            const totalAmount = b.totalAmount || (subtotalMenu + taxAmount);
+
+            const statusBadgeStyles = {
+                Confirmed: 'bg-emerald-500/15 border-emerald-400/30 text-emerald-300',
+                Completed: 'bg-indigo-500/15 border-indigo-400/30 text-indigo-300',
+                Cancelled: 'bg-rose-500/15 border-rose-400/30 text-rose-300'
+            };
+            const badgeStyle = statusBadgeStyles[b.status] || statusBadgeStyles.Confirmed;
+
+            return `
+                <div class="glass-card rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${badgeStyle}">
+                                    ${b.status}
+                                </span>
+                                <span class="text-xs font-mono text-slate-400">#${b.id}</span>
+                            </div>
+                            <h4 class="font-display text-lg font-bold text-white mt-1.5">${b.spotName}</h4>
+                            <p class="text-xs text-indigo-300 font-medium">${b.area}, Jakarta Selatan</p>
+                        </div>
+
+                        <div class="p-2 rounded-xl bg-white text-slate-950 flex flex-col items-center justify-center shrink-0">
+                            <i data-lucide="qr-code" class="w-7 h-7"></i>
+                            <span class="text-[9px] font-mono font-bold mt-0.5">${b.id}</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5 mt-4 text-xs">
+                        <div class="bg-slate-950/80 p-2.5 rounded-xl border border-white/5">
+                            <p class="text-slate-500 text-[10px]">Tanggal</p>
+                            <p class="text-white font-semibold mt-0.5">${b.date}</p>
+                        </div>
+                        <div class="bg-slate-950/80 p-2.5 rounded-xl border border-white/5">
+                            <p class="text-slate-500 text-[10px]">Jam</p>
+                            <p class="text-white font-semibold mt-0.5">${b.time} WIB</p>
+                        </div>
+                        <div class="bg-slate-950/80 p-2.5 rounded-xl border border-white/5">
+                            <p class="text-slate-500 text-[10px]">Kapasitas</p>
+                            <p class="text-emerald-400 font-semibold mt-0.5 truncate">${b.guests}</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-3.5 p-3.5 rounded-2xl bg-slate-950/90 border border-white/5 space-y-2 text-xs">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-violet-300">Rincian Menu & Pajak Perusahaan 10%</p>
+                        <div class="space-y-2 pb-2 border-b border-white/10">
+                            ${(b.items || []).map(item => {
+                                const fallbackUrl = buildIllustratedMenuSvg(item.name, item.type);
+                                const imgUrl = getMenuImageUrl(item);
+                                return `
+                                    <div class="flex items-center justify-between gap-2 text-slate-200">
+                                        <div class="flex items-center gap-2.5 min-w-0">
+                                            <img src="${imgUrl}" alt="${item.name}"
+                                                onerror="this.onerror=null;this.src='${fallbackUrl}'"
+                                                class="w-8 h-8 rounded-lg object-cover border border-white/15 shrink-0 bg-slate-900">
+                                            <span class="truncate"><strong class="text-white">${item.qty}x</strong> ${item.name}</span>
+                                        </div>
+                                        <span class="text-slate-300 font-medium shrink-0">${formatRupiah(item.price * item.qty)}</span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                        <div class="flex items-center justify-between text-emerald-400">
+                            <span>Biaya Reservasi Tempat</span>
+                            <span class="font-bold">GRATIS (Rp 0)</span>
+                        </div>
+                        <div class="flex items-center justify-between text-slate-400">
+                            <span>Subtotal Menu</span>
+                            <span class="text-slate-200 font-medium">${formatRupiah(subtotalMenu)}</span>
+                        </div>
+                        <div class="flex items-center justify-between text-indigo-300">
+                            <span>Pajak Perusahaan (10%)</span>
+                            <span class="font-semibold">${formatRupiah(taxAmount)}</span>
+                        </div>
+                        <div class="pt-1.5 border-t border-white/10 flex items-center justify-between font-bold text-sm text-white">
+                            <span>Total Bayar</span>
+                            <span class="text-emerald-400">${formatRupiah(totalAmount)}</span>
+                        </div>
+                    </div>
+
+                    ${b.notes ? `<p class="text-xs text-slate-400 mt-3 italic">"${b.notes}"</p>` : ''}
+
+                    <div class="ticket-divider mt-4 pt-4 flex items-center justify-between gap-2">
+                        <span class="text-[11px] text-slate-400">Pemegang Tiket: <strong class="text-white">${user.name}</strong></span>
+                        <button onclick="cancelBooking('${b.id}')"
+                            class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold transition">
+                            Batalkan Tiket
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function cancelBooking(bookingId) {
+            appState.bookings = appState.bookings.filter(b => b.id !== bookingId);
+            saveState();
+            updateUserUI();
+            if (activeTab === 'booking') renderBookingTab();
+            if (activeTab === 'profile') renderProfileTab();
+            showToast('Tiket booking berhasil dibatalkan.', 'info');
+        }
+
+        // ---------------------------------------------------------------------
+        // 8. TAB 3: TEMAN JALAN (INDEPENDEN PER AKUN)
+        // ---------------------------------------------------------------------
+        function setBuddyArea(area) {
+            activeBuddyArea = area;
+            document.querySelectorAll('.buddy-area-btn').forEach(btn => {
+                if (btn.getAttribute('data-area') === area) {
+                    btn.className = 'buddy-area-btn px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-500 to-violet-600 text-white transition';
+                } else {
+                    btn.className = 'buddy-area-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900/90 text-slate-300 border border-white/5 transition';
+                }
+            });
+            renderBuddyTab();
+        }
+
+        function renderBuddyTab() {
+            renderBuddyMembers();
+            renderBuddyFeed();
+            refreshIcons();
+        }
+
+        function toggleFollowBuddy(targetUserId) {
+            const currentUser = getCurrentUser();
+            if (!currentUser) return;
+            if (!currentUser.followingBuddies) currentUser.followingBuddies = [];
+
+            const idx = currentUser.followingBuddies.indexOf(targetUserId);
+            const targetUser = appState.users.find(u => u.id === targetUserId);
+
+            if (idx > -1) {
+                currentUser.followingBuddies.splice(idx, 1);
+                showToast(`Dihapus dari circle Teman Jalan (${targetUser?.name || 'member'}).`, 'info');
+            } else {
+                currentUser.followingBuddies.push(targetUserId);
+                showToast(`Berhasil menambahkan ${targetUser?.name || 'member'} ke circle Teman Jalan!`);
+            }
+
+            saveState();
+            updateUserUI();
+            renderBuddyMembers();
+            if (activeTab === 'profile') renderProfileTab();
+        }
+
+        function renderBuddyMembers() {
+            const currentUser = getCurrentUser();
+            const grid = document.getElementById('buddy-members-grid');
+            const otherMembers = appState.users.filter(u => u.role !== 'admin' && u.id !== currentUser?.id);
+
+            grid.innerHTML = otherMembers.map(member => {
+                const isFollowing = (currentUser?.followingBuddies || []).includes(member.id);
+
+                return `
+                    <div class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br ${member.avatarColor} text-white font-display font-bold text-xs flex items-center justify-center">
+                                        ${getInitials(member.name)}
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-sm text-white">${member.name}</p>
+                                        <p class="text-[11px] text-slate-400">@${member.username}</p>
+                                    </div>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 text-[10px] font-semibold">
+                                    ${member.statusVibe || 'Member'}
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-indigo-300 font-semibold mt-2">${member.vibe}</p>
+                            <p class="text-xs text-slate-300 mt-1 line-clamp-2">${member.bio}</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button onclick="toggleFollowBuddy('${member.id}')"
+                                class="py-2 px-2.5 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-1 ${isFollowing
+                                    ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300'
+                                    : 'bg-slate-900 hover:bg-slate-800 border-white/10 text-white'}">
+                                <i data-lucide="${isFollowing ? 'user-check' : 'user-plus'}" class="w-3.5 h-3.5"></i>
+                                ${isFollowing ? 'Dalam Circle' : '+ Circle'}
+                            </button>
+                            <button onclick="openInviteMemberModal('${member.id}')"
+                                class="py-2 px-2.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs font-bold transition flex items-center justify-center gap-1">
+                                <i data-lucide="send" class="w-3.5 h-3.5"></i> Ajak Jalan
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openInviteMemberModal(memberId) {
+            const target = appState.users.find(u => u.id === memberId);
+            if (!target) return;
+            openCreateBuddyModal(null, target);
+        }
+
+        function toggleJoinBuddy(postId) {
+            const user = getCurrentUser();
+            const post = appState.buddyPosts.find(p => p.id === postId);
+            if (!user || !post) return;
+
+            if (post.creatorId === user.id) {
+                showToast('Ini adalah ajakan hangout yang kamu buat sendiri.', 'info');
+                return;
+            }
+
+            const idx = post.participants.indexOf(user.id);
+            if (idx > -1) {
+                post.participants.splice(idx, 1);
+                showToast('Kamu keluar dari ajakan hangout.', 'info');
+            } else {
+                if (post.participants.length >= post.quota) {
+                    showToast('Kuota partner hangout sudah penuh!', 'warning');
+                    return;
+                }
+                post.participants.push(user.id);
+                showToast(`Kamu bergabung ke hangout "${post.title}"!`);
+            }
+
+            saveState();
+            updateUserUI();
+            renderBuddyTab();
+            if (activeTab === 'profile') renderProfileTab();
+        }
+
+        function renderBuddyFeed() {
+            const currentUser = getCurrentUser();
+            const feedEl = document.getElementById('buddy-feed-list');
+
+            const filtered = appState.buddyPosts.filter(post => {
+                if (activeBuddyArea === 'Semua') return true;
+                return post.area.toLowerCase().includes(activeBuddyArea.toLowerCase());
+            });
+
+            document.getElementById('buddy-feed-count').textContent = `${filtered.length} Ajakan Aktif`;
+
+            if (filtered.length === 0) {
+                feedEl.innerHTML = `
+                    <div class="col-span-full glass-card rounded-3xl p-10 text-center">
+                        <p class="text-white font-bold">Belum ada ajakan jalan untuk kawasan ini</p>
+                        <p class="text-xs text-slate-400 mt-1">Klik tombol Buat Ajakan Hangout di atas untuk mengundang teman jalan!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            feedEl.innerHTML = filtered.map(post => {
+                const creator = appState.users.find(u => u.id === post.creatorId) || {
+                    name: 'Member Jaksel',
+                    username: 'jaksel.vibes',
+                    avatarColor: 'from-indigo-500 to-emerald-400'
+                };
+                const isJoined = post.participants.includes(currentUser.id);
+                const isCreator = post.creatorId === currentUser.id;
+                const isFull = post.participants.length >= post.quota;
+
+                const participantBadges = post.participants.map(uid => {
+                    const u = appState.users.find(usr => usr.id === uid);
+                    if (!u) return '';
+                    return `
+                        <span title="${u.name}" class="w-7 h-7 rounded-full bg-gradient-to-br ${u.avatarColor} text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-slate-950">
+                            ${getInitials(u.name)}
+                        </span>
+                    `;
+                }).join('');
+
+                let actionBtnHtml = '';
+                if (isCreator) {
+                    actionBtnHtml = `<span class="px-4 py-2 rounded-xl bg-violet-500/15 border border-violet-400/30 text-violet-300 text-xs font-bold">Host Undangan</span>`;
+                } else if (isJoined) {
+                    actionBtnHtml = `
+                        <button onclick="toggleJoinBuddy('${post.id}')"
+                            class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-rose-500/20 border border-emerald-500/40 hover:border-rose-500/40 text-emerald-300 hover:text-rose-300 text-xs font-bold transition">
+                            ✓ Ikut Hangout
+                        </button>
+                    `;
+                } else if (isFull) {
+                    actionBtnHtml = `<button disabled class="px-4 py-2 rounded-xl bg-slate-800 text-slate-500 text-xs font-bold cursor-not-allowed">Kuota Penuh</button>`;
+                } else {
+                    actionBtnHtml = `
+                        <button onclick="toggleJoinBuddy('${post.id}')"
+                            class="px-4 py-2 rounded-xl neon-gradient-btn text-white text-xs font-bold transition">
+                            Gabung Jalan
+                        </button>
+                    `;
+                }
+
+                return `
+                    <div class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br ${creator.avatarColor} text-white font-display font-bold text-xs flex items-center justify-center">
+                                        ${getInitials(creator.name)}
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-bold text-white">${creator.name}</p>
+                                        <p class="text-[11px] text-slate-400">@${creator.username}</p>
+                                    </div>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-emerald-400">
+                                    ${post.area}
+                                </span>
+                            </div>
+
+                            <h3 class="font-display text-lg font-bold text-white mt-4">${post.title}</h3>
+                            <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">${post.desc}</p>
+
+                            <div class="mt-4 p-3 rounded-2xl bg-slate-950/85 border border-white/5 space-y-1.5 text-xs">
+                                <div class="flex items-center gap-2 text-slate-200 font-medium">
+                                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                    <span>${post.spotName}</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-slate-400">
+                                    <i data-lucide="clock" class="w-3.5 h-3.5 text-indigo-400"></i>
+                                    <span>${post.time}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5">
+                                <div class="flex -space-x-2">${participantBadges}</div>
+                                <span class="text-xs text-slate-400 font-medium">${post.participants.length}/${post.quota} Orang</span>
+                            </div>
+                            ${actionBtnHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openCreateBuddyModal(preselectedSpotId = null, targetUser = null) {
+            const modal = document.getElementById('create-buddy-modal');
+            const select = document.getElementById('buddy-spot');
+            select.innerHTML = appState.spots.map(s => `<option value="${s.id}">${s.name} (${s.area})</option>`).join('');
+            if (preselectedSpotId) select.value = preselectedSpotId;
+
+            const heading = document.getElementById('buddy-modal-heading');
+            const titleInput = document.getElementById('buddy-title');
+            const targetInput = document.getElementById('buddy-target-user');
+
+            if (targetUser) {
+                heading.textContent = `Ajak Jalan ${targetUser.name}`;
+                titleInput.value = `Hangout bareng @${targetUser.username}`;
+                targetInput.value = targetUser.id;
+            } else {
+                heading.textContent = 'Buat Ajakan Hangout';
+                titleInput.value = '';
+                targetInput.value = '';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            refreshIcons();
+        }
+
+        function closeCreateBuddyModal() {
+            const modal = document.getElementById('create-buddy-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('create-buddy-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user = getCurrentUser();
+            if (!user) return;
+
+            const spotId = document.getElementById('buddy-spot').value;
+            const spot = appState.spots.find(s => s.id === spotId) || appState.spots[0];
+            const title = document.getElementById('buddy-title').value.trim();
+            const time = document.getElementById('buddy-time').value.trim();
+            const quota = parseInt(document.getElementById('buddy-quota').value, 10);
+            const desc = document.getElementById('buddy-desc').value.trim();
+            const targetUserId = document.getElementById('buddy-target-user').value;
+
+            const participants = [user.id];
+            if (targetUserId && targetUserId !== user.id) {
+                participants.push(targetUserId);
+                if (!user.followingBuddies) user.followingBuddies = [];
+                if (!user.followingBuddies.includes(targetUserId)) {
+                    user.followingBuddies.push(targetUserId);
+                }
+            }
+
+            const newPost = {
+                id: 'buddy-' + Date.now(),
+                creatorId: user.id,
+                title,
+                spotId: spot.id,
+                spotName: spot.name,
+                area: `${spot.area} • ${spot.category}`,
+                time,
+                quota,
+                desc,
+                participants
+            };
+
+            appState.buddyPosts.unshift(newPost);
+            saveState();
+            updateUserUI();
+            this.reset();
+            closeCreateBuddyModal();
+            switchTab('buddy');
+            showToast(targetUserId ? 'Undangan hangout personal terkirim!' : 'Ajakan hangout berhasil diposting!');
+        });
+
+        // ---------------------------------------------------------------------
+        // 9. TAB 4: PROFIL AKUN
+        // ---------------------------------------------------------------------
+        function switchProfileSubTab(subTab) {
+            activeProfileSubTab = subTab;
+            document.querySelectorAll('.prof-subtab').forEach(btn => {
+                if (btn.getAttribute('data-subtab') === subTab) {
+                    btn.className = 'prof-subtab px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-500 to-violet-600 text-white transition';
+                } else {
+                    btn.className = 'prof-subtab px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900/90 text-slate-300 border border-white/5 transition';
+                }
+            });
+            renderProfileTab();
+        }
+
+        function renderProfileTab() {
+            updateUserUI();
+            const user = getCurrentUser();
+            if (!user) return;
+            const container = document.getElementById('profile-subtab-content');
+
+            if (activeProfileSubTab === 'my-bookings') {
+                const myBookings = appState.bookings.filter(b => b.userId === user.id);
+                if (myBookings.length === 0) {
+                    container.innerHTML = `<div class="glass-card rounded-3xl p-8 text-center text-sm text-slate-400">Belum ada riwayat E-Ticket pesanan menu di akun ini.</div>`;
+                } else {
+                    container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${myBookings.map(b => renderTicketCard(b, user)).join('')}</div>`;
+                }
+            } else if (activeProfileSubTab === 'my-buddies') {
+                const followingList = appState.users.filter(u => (user.followingBuddies || []).includes(u.id));
+                const joinedHangouts = appState.buddyPosts.filter(p => p.participants.includes(user.id));
+
+                if (followingList.length === 0 && joinedHangouts.length === 0) {
+                    container.innerHTML = `<div class="glass-card rounded-3xl p-8 text-center text-sm text-slate-400">Belum ada Teman Jalan atau jadwal hangout diikuti.</div>`;
+                } else {
+                    container.innerHTML = `
+                        <div class="space-y-4">
+                            ${followingList.length > 0 ? `
+                                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                                    ${followingList.map(friend => `
+                                        <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3">
+                                            <div class="flex items-center gap-3">
+                                                <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${friend.avatarColor} text-white font-bold text-xs flex items-center justify-center">
+                                                    ${getInitials(friend.name)}
+                                                </div>
+                                                <div>
+                                                    <p class="font-bold text-white text-sm">${friend.name}</p>
+                                                    <p class="text-[11px] text-slate-400">@${friend.username}</p>
+                                                </div>
+                                            </div>
+                                            <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">Teman Jalan</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+                            ${joinedHangouts.length > 0 ? `
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    ${joinedHangouts.map(p => `
+                                        <div class="glass-card rounded-2xl p-5 flex items-center justify-between gap-4">
+                                            <div>
+                                                <span class="text-[11px] font-bold text-emerald-400">${p.area} • ${p.time}</span>
+                                                <h4 class="font-bold text-white text-base mt-0.5">${p.title}</h4>
+                                                <p class="text-xs text-slate-400 mt-1">${p.spotName} (${p.participants.length}/${p.quota} orang)</p>
+                                            </div>
+                                            <span class="px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-300 text-xs font-semibold shrink-0">
+                                                ${p.creatorId === user.id ? 'Host' : 'Joined'}
+                                            </span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }
+            } else if (activeProfileSubTab === 'my-favorites') {
+                const favSpots = appState.spots.filter(s => (user.favorites || []).includes(s.id));
+                if (favSpots.length === 0) {
+                    container.innerHTML = `<div class="glass-card rounded-3xl p-8 text-center text-sm text-slate-400">Belum ada tempat favorit tersimpan.</div>`;
+                } else {
+                    container.innerHTML = `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${favSpots.map(s => `
+                                <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3">
+                                    <div>
+                                        <p class="text-xs text-emerald-400 font-semibold">${s.area}</p>
+                                        <h4 class="font-bold text-white text-sm">${s.name}</h4>
+                                        <p class="text-[11px] text-slate-400">${(s.menu || []).length} Menu Tersedia</p>
+                                    </div>
+                                    <button onclick="quickBookSpot('${s.id}')" class="px-3 py-2 rounded-xl neon-gradient-btn text-white text-xs font-bold">
+                                        Booking
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+            }
+            refreshIcons();
+        }
+
+        function openEditProfileModal() {
+            const user = getCurrentUser();
+            if (!user) return;
+            document.getElementById('edit-name').value = user.name;
+            document.getElementById('edit-vibe').value = user.vibe;
+            document.getElementById('edit-bio').value = user.bio;
+
+            const modal = document.getElementById('edit-profile-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            refreshIcons();
+        }
+
+        function closeEditProfileModal() {
+            const modal = document.getElementById('edit-profile-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('edit-profile-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user = getCurrentUser();
+            if (!user) return;
+
+            user.name = document.getElementById('edit-name').value.trim();
+            user.vibe = document.getElementById('edit-vibe').value;
+            user.bio = document.getElementById('edit-bio').value.trim();
+
+            saveState();
+            updateUserUI();
+            renderProfileTab();
+            closeEditProfileModal();
+            showToast('Profil akun berhasil diperbarui!');
+        });
+
+        // ---------------------------------------------------------------------
+        // 10. ADMIN HQ CONTROL PANEL (PAJAK 10% & FULL CRUD MANAGEMENT)
+        // ---------------------------------------------------------------------
+        function switchAdminTab(tabName) {
+            activeAdminTab = tabName;
+            document.querySelectorAll('.admin-tab-content').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`admin-tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.admin-nav-btn').forEach(btn => {
+                const isTarget = btn.getAttribute('data-admin-nav') === tabName;
+                if (isTarget) {
+                    btn.className = 'admin-nav-btn px-4 py-2 rounded-xl text-xs font-bold bg-emerald-400 text-slate-950 transition whitespace-nowrap';
+                } else {
+                    btn.className = 'admin-nav-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition whitespace-nowrap';
+                }
+            });
+
+            updateAdminKPIs();
+            if (tabName === 'overview') renderAdminOverview();
+            if (tabName === 'spots') {
+                if (!document.getElementById('admin-dynamic-menu-rows').children.length) {
+                    resetAdminSpotForm();
+                }
+                renderAdminSpots();
+            }
+            if (tabName === 'users') renderAdminUsers();
+            refreshIcons();
+        }
+
+        function updateAdminKPIs() {
+            const activeBookings = appState.bookings.filter(b => b.status !== 'Cancelled');
+            const totalTax = activeBookings.reduce((sum, b) => sum + (b.taxAmount || 0), 0);
+            const totalOmzetMenu = activeBookings.reduce((sum, b) => sum + (b.subtotalMenu || 0), 0);
+            const memberCount = appState.users.filter(u => u.role !== 'admin').length;
+
+            document.getElementById('admin-kpi-tax').textContent = formatRupiah(totalTax);
+            document.getElementById('admin-kpi-omzet').textContent = formatRupiah(totalOmzetMenu);
+            document.getElementById('admin-kpi-bookings').textContent = `${activeBookings.length} Aktif (${appState.bookings.length} Total)`;
+            document.getElementById('admin-kpi-spot-member').textContent = `${appState.spots.length} Spot / ${memberCount} Member`;
+        }
+
+        // --- A. CRUD TRANSAKSI & BUKU BESAR PAJAK 10% ---
+        function renderAdminOverview() {
+            updateAdminKPIs();
+
+            const tbody = document.getElementById('admin-transactions-tbody');
+            if (appState.bookings.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-500">Belum ada transaksi booking menu dari member.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = appState.bookings.map(b => {
+                const booker = appState.users.find(u => u.id === b.userId) || { name: 'Member', username: 'user' };
+                const menuListHtml = (b.items || []).map(item => `
+                    <div class="text-[11px] text-slate-300">
+                        <span class="font-bold text-white">${item.qty}x</span> ${item.name} <span class="text-slate-500">(${formatRupiah(item.price)})</span>
+                    </div>
+                `).join('');
+
+                const isCancelled = b.status === 'Cancelled';
+
+                return `
+                    <tr class="hover:bg-white/[0.02] transition ${isCancelled ? 'opacity-50' : ''}">
+                        <td class="py-3.5 px-3">
+                            <span class="font-mono font-bold text-indigo-300">#${b.id}</span>
+                            <p class="font-bold text-white mt-0.5">${booker.name}</p>
+                            <p class="text-[11px] text-slate-400">@${booker.username}</p>
+                        </td>
+                        <td class="py-3.5 px-3">
+                            <p class="font-semibold text-slate-200">${b.spotName}</p>
+                            <p class="text-[11px] text-emerald-400">${b.area} • ${b.guests}</p>
+                            <p class="text-[11px] text-slate-400">${b.date} (${b.time})</p>
+                        </td>
+                        <td class="py-3.5 px-3 space-y-0.5">
+                            ${menuListHtml}
+                        </td>
+                        <td class="py-3.5 px-3 text-right text-slate-200 font-medium">${formatRupiah(b.subtotalMenu)}</td>
+                        <td class="py-3.5 px-3 text-right font-bold ${isCancelled ? 'text-slate-500 line-through' : 'text-emerald-400'}">+${formatRupiah(b.taxAmount)}</td>
+                        <td class="py-3.5 px-3 text-right font-bold text-white">${formatRupiah(b.totalAmount)}</td>
+                        <td class="py-3.5 px-3 text-center">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <select onchange="adminUpdateBookingStatus('${b.id}', this.value)"
+                                    class="px-2 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-[11px] font-semibold text-white focus:outline-none focus:border-emerald-400">
+                                    <option value="Confirmed" ${b.status === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
+                                    <option value="Completed" ${b.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                                    <option value="Cancelled" ${b.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                                </select>
+                                <button onclick="adminDeleteBooking('${b.id}')" title="Hapus Transaksi"
+                                    class="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-rose-400 transition">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            refreshIcons();
+        }
+
+        function adminUpdateBookingStatus(bookingId, newStatus) {
+            const booking = appState.bookings.find(b => b.id === bookingId);
+            if (!booking) return;
+            booking.status = newStatus;
+            saveState();
+            renderAdminOverview();
+            showToast(`Status tiket #${bookingId} diperbarui ke ${newStatus}.`, 'info');
+        }
+
+        function adminDeleteBooking(bookingId) {
+            appState.bookings = appState.bookings.filter(b => b.id !== bookingId);
+            saveState();
+            renderAdminOverview();
+            showToast(`Transaksi #${bookingId} berhasil dihapus dari buku besar.`, 'info');
+        }
+
+        // --- B. CRUD SPOT & MENU (CREATE, READ, UPDATE, DELETE) ---
+        function previewAdminMenuThumb(inputEl) {
+            const row = inputEl.closest('.admin-menu-row');
+            if (!row) return;
+            const thumb = row.querySelector('.menu-row-thumb');
+            const typeSelect = row.querySelector('.menu-row-type');
+            const nameInput = row.querySelector('.menu-row-name');
+            const fallbackUrl = buildIllustratedMenuSvg(nameInput ? nameInput.value : '', typeSelect ? typeSelect.value : 'Drink');
+            if (thumb) {
+                thumb.onerror = function() { this.onerror = null; this.src = fallbackUrl; };
+                thumb.src = inputEl.value.trim() || fallbackUrl;
+            }
+        }
+
+        function addAdminMenuRow(item = { id: '', name: '', type: 'Drink', price: '', image: '' }) {
+            const container = document.getElementById('admin-dynamic-menu-rows');
+            const row = document.createElement('div');
+            row.className = 'admin-menu-row space-y-1.5 bg-slate-950/70 p-2.5 rounded-xl border border-white/5';
+            row.dataset.menuId = item.id || ('m-' + Date.now() + '-' + Math.floor(Math.random() * 999));
+
+            const fallbackUrl = buildIllustratedMenuSvg(item.name, item.type);
+            const initialThumb = (item.image && !item.image.startsWith('data:image/svg+xml')) ? item.image : fallbackUrl;
+            const initialInputVal = (item.image && !item.image.startsWith('data:image/svg+xml')) ? item.image : '';
+
+            row.innerHTML = `
+                <div class="grid grid-cols-12 gap-1.5 items-center">
+                    <input type="text" oninput="previewAdminMenuThumb(this.closest('.admin-menu-row').querySelector('.menu-row-image'))"
+                        class="menu-row-name col-span-5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+                        placeholder="Nama Menu" value="${item.name || ''}" required>
+                    <select onchange="previewAdminMenuThumb(this.closest('.admin-menu-row').querySelector('.menu-row-image'))"
+                        class="menu-row-type col-span-3 px-1.5 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-[11px] text-white focus:outline-none focus:border-emerald-400">
+                        <option value="Drink" ${item.type === 'Drink' || item.type === 'Minuman' ? 'selected' : ''}>Drink</option>
+                        <option value="Food" ${item.type === 'Food' || item.type === 'Makanan' ? 'selected' : ''}>Food</option>
+                    </select>
+                    <input type="number" min="1000" step="1000" class="menu-row-price col-span-3 px-2 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+                        placeholder="Harga" value="${item.price || ''}" required>
+                    <button type="button" onclick="removeAdminMenuRow(this)" title="Hapus Item Menu"
+                        class="col-span-1 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 flex items-center justify-center text-xs font-bold transition">
+                        ×
+                    </button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <img src="${initialThumb}" alt="Preview Menu"
+                        onerror="this.onerror=null;this.src='${fallbackUrl}'"
+                        class="menu-row-thumb w-9 h-9 rounded-lg object-cover border border-white/15 shrink-0 bg-slate-900">
+                    <input type="url" oninput="previewAdminMenuThumb(this)"
+                        class="menu-row-image flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+                        placeholder="URL Foto Makanan / Minuman (otomatis terisi ilustrasi jika kosong)" value="${initialInputVal}">
+                </div>
+            `;
+            container.appendChild(row);
+        }
+
+        function removeAdminMenuRow(btn) {
+            const container = document.getElementById('admin-dynamic-menu-rows');
+            if (container.children.length <= 1) {
+                showToast('Minimal harus terdapat 1 item menu pada spot.', 'warning');
+                return;
+            }
+            btn.closest('.admin-menu-row').remove();
+        }
+
+        function resetAdminSpotForm() {
+            document.getElementById('admin-spot-form').reset();
+            document.getElementById('edit-spot-id').value = '';
+            document.getElementById('spot-form-rating').value = '4.8';
+            document.getElementById('admin-spot-form-title').textContent = 'Tambah Spot & Menu Baru';
+            document.getElementById('admin-spot-form-subtitle').textContent = 'Buat spot Jaksel baru beserta daftar menu makanan & minumannya.';
+            document.getElementById('admin-spot-submit-btn').textContent = '+ Simpan Spot & Menu Baru';
+            document.getElementById('admin-spot-cancel-edit-btn').classList.add('hidden');
+
+            const container = document.getElementById('admin-dynamic-menu-rows');
+            container.innerHTML = '';
+            addAdminMenuRow({ name: '', type: 'Drink', price: '' });
+            addAdminMenuRow({ name: '', type: 'Food', price: '' });
+        }
+
+        function adminEditSpot(spotId) {
+            const spot = appState.spots.find(s => s.id === spotId);
+            if (!spot) return;
+
+            document.getElementById('edit-spot-id').value = spot.id;
+            document.getElementById('spot-form-name').value = spot.name;
+            document.getElementById('spot-form-area').value = spot.area;
+            document.getElementById('spot-form-cat').value = spot.category;
+            document.getElementById('spot-form-address').value = spot.address || '';
+            document.getElementById('spot-form-rating').value = spot.rating || 4.8;
+            document.getElementById('spot-form-image').value = spot.image || '';
+            document.getElementById('spot-form-desc').value = spot.desc || '';
+
+            document.getElementById('admin-spot-form-title').textContent = `Edit Spot: ${spot.name}`;
+            document.getElementById('admin-spot-form-subtitle').textContent = 'Ubah detail spot atau tambah/edit/hapus item menu di bawah ini.';
+            document.getElementById('admin-spot-submit-btn').textContent = 'Simpan Perubahan Spot & Menu';
+            document.getElementById('admin-spot-cancel-edit-btn').classList.remove('hidden');
+
+            const container = document.getElementById('admin-dynamic-menu-rows');
+            container.innerHTML = '';
+            (spot.menu || []).forEach(m => addAdminMenuRow(m));
+
+            document.getElementById('admin-spot-form').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            showToast(`Mode Edit aktif untuk "${spot.name}"`, 'info');
+        }
+
+        document.getElementById('admin-spot-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-spot-id').value;
+            const name = document.getElementById('spot-form-name').value.trim();
+            const area = document.getElementById('spot-form-area').value;
+            const category = document.getElementById('spot-form-cat').value;
+            const address = document.getElementById('spot-form-address').value.trim() || `${area}, Jakarta Selatan • 09:00 - 22:00`;
+            const rating = parseFloat(document.getElementById('spot-form-rating').value) || 4.8;
+            const image = document.getElementById('spot-form-image').value.trim() || 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80';
+            const desc = document.getElementById('spot-form-desc').value.trim();
+
+            const menuRows = document.querySelectorAll('#admin-dynamic-menu-rows .admin-menu-row');
+            const menu = [];
+            menuRows.forEach(row => {
+                const mName = row.querySelector('.menu-row-name').value.trim();
+                const mType = row.querySelector('.menu-row-type').value;
+                const mPrice = parseInt(row.querySelector('.menu-row-price').value, 10);
+                const mImageInput = row.querySelector('.menu-row-image')?.value.trim();
+                if (mName && mPrice > 0) {
+                    menu.push({
+                        id: row.dataset.menuId || ('m-' + Date.now() + '-' + Math.floor(Math.random() * 999)),
+                        name: mName,
+                        type: mType,
+                        price: mPrice,
+                        image: mImageInput || buildIllustratedMenuSvg(mName, mType)
+                    });
+                }
+            });
+
+            if (menu.length === 0) {
+                showToast('Masukkan minimal 1 menu valid beserta harganya!', 'warning');
+                return;
+            }
+
+            if (editId) {
+                const idx = appState.spots.findIndex(s => s.id === editId);
+                if (idx > -1) {
+                    appState.spots[idx] = {
+                        ...appState.spots[idx],
+                        name,
+                        area,
+                        category,
+                        address,
+                        rating,
+                        image,
+                        desc,
+                        menu
+                    };
+                    showToast(`Spot "${name}" & ${menu.length} menu berhasil diperbarui!`);
+                }
+            } else {
+                const newSpot = {
+                    id: 'spot-' + Date.now(),
+                    name,
+                    area,
+                    category,
+                    address,
+                    rating,
+                    image,
+                    desc,
+                    menu
+                };
+                appState.spots.unshift(newSpot);
+                showToast(`Spot baru "${name}" beserta ${menu.length} menu berhasil ditambahkan!`);
+            }
+
+            saveState();
+            updateAdminKPIs();
+            resetAdminSpotForm();
+            renderAdminSpots();
+        });
+
+        function renderAdminSpots() {
+            const searchQuery = (document.getElementById('admin-spot-search')?.value || '').toLowerCase();
+            const filteredSpots = appState.spots.filter(s =>
+                s.name.toLowerCase().includes(searchQuery) ||
+                s.area.toLowerCase().includes(searchQuery) ||
+                s.category.toLowerCase().includes(searchQuery)
+            );
+
+            document.getElementById('admin-spots-count').textContent = filteredSpots.length;
+            const listEl = document.getElementById('admin-spots-list');
+
+            if (filteredSpots.length === 0) {
+                listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Tidak ada spot yang cocok dengan pencarian.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filteredSpots.map(spot => `
+                <div class="p-4 rounded-2xl bg-slate-950/85 border border-white/10 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-400/10 text-emerald-400 text-[11px] font-bold">${spot.area}</span>
+                            <h4 class="font-bold text-white text-sm">${spot.name}</h4>
+                            <span class="text-[11px] text-slate-400">• ${spot.category}</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">${spot.desc}</p>
+                        <div class="mt-2.5 flex flex-wrap gap-2">
+                            ${(spot.menu || []).map(m => {
+                                const fallbackUrl = buildIllustratedMenuSvg(m.name, m.type);
+                                const imgUrl = getMenuImageUrl(m);
+                                return `
+                                    <span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-[11px] text-slate-200 inline-flex items-center gap-2">
+                                        <img src="${imgUrl}" alt="${m.name}"
+                                            onerror="this.onerror=null;this.src='${fallbackUrl}'"
+                                            class="w-7 h-7 rounded-lg object-cover border border-white/15 shrink-0 bg-slate-900">
+                                        <span><span class="text-slate-400">[${m.type || 'Menu'}]</span> ${m.name} • <strong class="text-emerald-400">${formatRupiah(m.price)}</strong></span>
+                                    </span>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                    <div class="flex sm:flex-col gap-2 shrink-0">
+                        <button onclick="adminEditSpot('${spot.id}')" title="Edit Spot & Menu"
+                            class="px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/30 border border-indigo-400/30 text-indigo-300 text-xs font-bold transition flex items-center justify-center gap-1">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit
+                        </button>
+                        <button onclick="adminDeleteSpot('${spot.id}')" title="Hapus Spot"
+                            class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/25 border border-rose-500/25 text-rose-400 text-xs font-bold transition flex items-center justify-center gap-1">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            refreshIcons();
+        }
+
+        function adminDeleteSpot(spotId) {
+            if (appState.spots.length <= 1) {
+                showToast('Minimal harus tersisa 1 spot aktif.', 'warning');
+                return;
+            }
+            appState.spots = appState.spots.filter(s => s.id !== spotId);
+            if (document.getElementById('edit-spot-id').value === spotId) {
+                resetAdminSpotForm();
+            }
+            saveState();
+            updateAdminKPIs();
+            renderAdminSpots();
+            showToast('Spot & seluruh menunya dihapus dari katalog.', 'info');
+        }
+
+        // --- C. CRUD AKUN MEMBER (CREATE, READ, UPDATE, DELETE) ---
+        function resetAdminUserForm() {
+            document.getElementById('admin-user-form').reset();
+            document.getElementById('edit-user-id').value = '';
+            document.getElementById('admin-user-form-title').textContent = 'Tambah Akun Member';
+            document.getElementById('admin-user-form-subtitle').textContent = 'Buat atau perbarui profil member komunitas jaksel.vibes.';
+            document.getElementById('admin-user-submit-btn').textContent = '+ Simpan Akun Member';
+            document.getElementById('admin-user-cancel-edit-btn').classList.add('hidden');
+        }
+
+        function adminEditUser(userId) {
+            const member = appState.users.find(u => u.id === userId && u.role !== 'admin');
+            if (!member) return;
+
+            document.getElementById('edit-user-id').value = member.id;
+            document.getElementById('user-form-name').value = member.name;
+            document.getElementById('user-form-username').value = member.username;
+            document.getElementById('user-form-vibe').value = member.vibe;
+            document.getElementById('user-form-status').value = member.statusVibe || 'Active Member';
+            document.getElementById('user-form-bio').value = member.bio;
+
+            document.getElementById('admin-user-form-title').textContent = `Edit Member: ${member.name}`;
+            document.getElementById('admin-user-form-subtitle').textContent = 'Perbarui nama, username, status keanggotaan, atau bio akun member.';
+            document.getElementById('admin-user-submit-btn').textContent = 'Simpan Perubahan Member';
+            document.getElementById('admin-user-cancel-edit-btn').classList.remove('hidden');
+
+            document.getElementById('admin-user-form').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            showToast(`Mengedit profil @${member.username}`, 'info');
+        }
+
+        document.getElementById('admin-user-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-user-id').value;
+            const name = document.getElementById('user-form-name').value.trim();
+            let username = document.getElementById('user-form-username').value.trim().replace(/^@/, '').toLowerCase().replace(/\s+/g, '.');
+            const vibe = document.getElementById('user-form-vibe').value;
+            const statusVibe = document.getElementById('user-form-status').value;
+            const bio = document.getElementById('user-form-bio').value.trim();
+
+            if (!name || !username) return;
+
+            if (editId) {
+                const idx = appState.users.findIndex(u => u.id === editId);
+                if (idx > -1) {
+                    appState.users[idx] = {
+                        ...appState.users[idx],
+                        name,
+                        username,
+                        vibe,
+                        statusVibe,
+                        bio
+                    };
+                    showToast(`Profil member "${name}" berhasil diperbarui!`);
+                }
+            } else {
+                if (appState.users.some(u => u.username === username)) {
+                    username = `${username}.${Math.floor(10 + Math.random() * 89)}`;
+                }
+                const gradients = [
+                    'from-indigo-500 to-violet-500',
+                    'from-violet-500 to-fuchsia-500',
+                    'from-emerald-400 to-teal-500',
+                    'from-sky-400 to-indigo-500'
+                ];
+                const newMember = {
+                    id: 'user-' + Date.now(),
+                    role: 'member',
+                    name,
+                    username,
+                    vibe,
+                    bio,
+                    avatarColor: gradients[appState.users.length % gradients.length],
+                    statusVibe,
+                    favorites: [],
+                    followingBuddies: []
+                };
+                appState.users.push(newMember);
+                showToast(`Akun member baru @${username} berhasil dibuat!`);
+            }
+
+            saveState();
+            updateAdminKPIs();
+            resetAdminUserForm();
+            renderAdminUsers();
+        });
+
+        function adminDeleteUser(userId) {
+            const member = appState.users.find(u => u.id === userId);
+            if (!member || member.role === 'admin') return;
+
+            appState.users = appState.users.filter(u => u.id !== userId);
+            if (document.getElementById('edit-user-id').value === userId) {
+                resetAdminUserForm();
+            }
+            saveState();
+            updateAdminKPIs();
+            renderAdminUsers();
+            showToast(`Akun member @${member.username} telah dihapus.`, 'info');
+        }
+
+        function renderAdminUsers() {
+            const members = appState.users.filter(u => u.role !== 'admin');
+            document.getElementById('admin-members-count-badge').textContent = `${members.length} Member Aktif`;
+            const grid = document.getElementById('admin-users-grid');
+
+            if (members.length === 0) {
+                grid.innerHTML = `<div class="col-span-full p-8 text-center text-xs text-slate-400">Belum ada akun member terdaftar.</div>`;
+                return;
+            }
+
+            grid.innerHTML = members.map(m => {
+                const userBookings = appState.bookings.filter(b => b.userId === m.id && b.status !== 'Cancelled');
+                const userMenuSpend = userBookings.reduce((sum, b) => sum + (b.subtotalMenu || 0), 0);
+                const userTaxPaid = userBookings.reduce((sum, b) => sum + (b.taxAmount || 0), 0);
+
+                return `
+                    <div class="p-4 rounded-2xl bg-slate-950/85 border border-white/10 space-y-3 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${m.avatarColor} text-white font-display font-bold text-sm flex items-center justify-center shrink-0">
+                                        ${getInitials(m.name)}
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-white text-sm">${m.name}</p>
+                                        <p class="text-xs text-slate-400">@${m.username}</p>
+                                    </div>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 text-[10px] font-semibold">
+                                    ${m.statusVibe || 'Active Member'}
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-indigo-300 font-medium mt-2">${m.vibe}</p>
+                            <p class="text-xs text-slate-300 mt-1 line-clamp-2">${m.bio}</p>
+                        </div>
+
+                        <div class="space-y-2.5 pt-2 border-t border-white/10">
+                            <div class="grid grid-cols-2 gap-2 text-[11px]">
+                                <div class="bg-slate-900 p-2.5 rounded-xl">
+                                    <span class="text-slate-400 block">Kontribusi Pajak 10%</span>
+                                    <strong class="text-emerald-400">${formatRupiah(userTaxPaid)}</strong>
+                                </div>
+                                <div class="bg-slate-900 p-2.5 rounded-xl">
+                                    <span class="text-slate-400 block">Belanja Menu (${userBookings.length}x)</span>
+                                    <strong class="text-white">${formatRupiah(userMenuSpend)}</strong>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="adminEditUser('${m.id}')"
+                                    class="py-1.5 px-3 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/30 border border-indigo-400/30 text-indigo-300 text-xs font-bold transition flex items-center justify-center gap-1">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit Member
+                                </button>
+                                <button onclick="adminDeleteUser('${m.id}')"
+                                    class="py-1.5 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/25 border border-rose-500/25 text-rose-400 text-xs font-bold transition flex items-center justify-center gap-1">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            refreshIcons();
+        }
+
+        // ---------------------------------------------------------------------
+        // 11. INITIALIZATION ON LOAD
+        // ---------------------------------------------------------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            const currentUser = getCurrentUser();
+            if (currentUser) {
+                loginAsUser(currentUser.id);
+            } else {
+                renderAuthScreen();
+            }
+            refreshIcons();
+        });
+    </script>
+</body>
+</html>
